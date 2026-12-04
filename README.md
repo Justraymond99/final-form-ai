@@ -1,3 +1,5 @@
+<img src="public/final-form-insignia.svg" alt="Final Form insignia" width="96" />
+
 # Final Form
 
 AI-powered fitness and nutrition companion. Plan workouts, track meals, and get personalized coaching backed by AI.
