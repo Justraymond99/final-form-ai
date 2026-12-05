@@ -44,11 +44,18 @@ export const VolumeChart = () => {
           weeklyData[weekKey] = { volume: 0, weight: 0, sets: 0, count: 0 };
         }
 
-        const exercises = session.exercises_data as any[];
-        exercises?.forEach((ex) => {
+        const exercises = Array.isArray(session.exercises_data)
+          ? (session.exercises_data as Array<{
+              completedSets?: number;
+              sets?: number;
+              reps?: string | number;
+              weight?: string | number;
+            }>)
+          : [];
+        exercises.forEach((ex) => {
           const sets = ex.completedSets || ex.sets || 1;
-          const reps = parseInt(ex.reps) || 0;
-          const weight = parseFloat(ex.weight) || 0;
+          const reps = parseInt(String(ex.reps ?? 0), 10) || 0;
+          const weight = parseFloat(String(ex.weight ?? 0)) || 0;
 
           weeklyData[weekKey].volume += sets * reps * weight;
           weeklyData[weekKey].weight += weight;

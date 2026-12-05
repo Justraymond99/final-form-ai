@@ -23,10 +23,39 @@ import {
   Plus
 } from "lucide-react";
 
+interface NutritionMeal {
+  name?: string;
+  calories?: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+  items?: string[];
+  meal_type?: string;
+  [key: string]: unknown;
+}
+interface NutritionWeekVariation {
+  week?: number | string;
+  focus?: string;
+  description?: string;
+  [key: string]: unknown;
+}
+interface NutritionPlanShape {
+  nutritionPlan?: NutritionPlanShape;
+  weeks?: number;
+  goal?: string;
+  sampleDay?: {
+    breakfast?: NutritionMeal;
+    lunch?: NutritionMeal;
+    dinner?: NutritionMeal;
+    snacks?: NutritionMeal[];
+  };
+  weeklyVariations?: NutritionWeekVariation[];
+  [key: string]: unknown;
+}
 interface MultiWeekNutritionDisplayProps {
-  nutritionPlan: any;
+  nutritionPlan: NutritionPlanShape;
   onSave?: (name: string, description: string) => void;
-  onAddMealToLog?: (meal: any) => void;
+  onAddMealToLog?: (meal: NutritionMeal) => void;
 }
 
 export const MultiWeekNutritionDisplay = ({ 
@@ -76,10 +105,10 @@ export const MultiWeekNutritionDisplay = ({
       } else {
         throw new Error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Save failed",
-        description: error.message || "Failed to save nutrition program",
+        description: error instanceof Error ? error.message : "Failed to save nutrition program",
         variant: "destructive",
       });
     } finally {
@@ -87,7 +116,7 @@ export const MultiWeekNutritionDisplay = ({
     }
   };
 
-  const handleAddMeal = (mealType: string, meal: any) => {
+  const handleAddMeal = (mealType: string, meal: NutritionMeal) => {
     const mealData = {
       name: meal.name,
       meal_type: mealType,
@@ -306,7 +335,7 @@ export const MultiWeekNutritionDisplay = ({
                       <p className="font-medium">Snacks</p>
                     </div>
                     <div className="space-y-2">
-                      {sampleDay.snacks.map((snack: any, i: number) => (
+                      {sampleDay.snacks.map((snack, i) => (
                         <div key={i} className="flex justify-between text-sm">
                           <span>{snack.name}</span>
                           <span className="text-muted-foreground">{snack.calories} cal</span>
@@ -339,7 +368,7 @@ export const MultiWeekNutritionDisplay = ({
             <div className="space-y-3">
               <h3 className="font-semibold">Weekly Focus</h3>
               <div className="space-y-2">
-                {plan.weeklyVariations.map((week: any, i: number) => (
+                {plan.weeklyVariations.map((week, i) => (
                   <div key={i} className="p-3 bg-muted rounded-lg">
                     <p className="font-medium">Week {week.week}: {week.focus}</p>
                     {week.tip && <p className="text-sm text-muted-foreground">{week.tip}</p>}

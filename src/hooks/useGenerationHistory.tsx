@@ -28,8 +28,8 @@ export const useGenerationHistory = () => {
     
     setLoading(true);
     try {
-      let query = (supabase
-        .from('generation_history') as any)
+      let query = supabase
+        .from('generation_history')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
@@ -42,7 +42,7 @@ export const useGenerationHistory = () => {
       const { data, error } = await query;
 
       if (error) throw error;
-      setHistory((data as GenerationHistoryItem[]) || []);
+      setHistory((data as unknown as GenerationHistoryItem[]) || []);
     } catch (error) {
       console.error('Error fetching generation history:', error);
     } finally {
@@ -59,14 +59,14 @@ export const useGenerationHistory = () => {
     if (!user) return null;
 
     try {
-      const { data, error } = await (supabase
-        .from('generation_history') as any)
+      const { data, error } = await supabase
+        .from('generation_history')
         .insert({
           user_id: user.id,
           generation_type: type,
           title: title || `${type.charAt(0).toUpperCase() + type.slice(1)} - ${new Date().toLocaleDateString()}`,
-          content,
-          metadata: metadata || {},
+          content: content as unknown as never,
+          metadata: (metadata || {}) as unknown as never,
         })
         .select()
         .single();
@@ -74,9 +74,10 @@ export const useGenerationHistory = () => {
       if (error) throw error;
 
       // Update local state
-      setHistory(prev => [data as GenerationHistoryItem, ...prev]);
+      const item = data as unknown as GenerationHistoryItem;
+      setHistory(prev => [item, ...prev]);
       
-      return data as GenerationHistoryItem;
+      return item;
     } catch (error) {
       console.error('Error saving generation:', error);
       toast({
@@ -92,8 +93,8 @@ export const useGenerationHistory = () => {
     if (!user) return false;
 
     try {
-      const { error } = await (supabase
-        .from('generation_history') as any)
+      const { error } = await supabase
+        .from('generation_history')
         .delete()
         .eq('id', id)
         .eq('user_id', user.id);
@@ -121,8 +122,8 @@ export const useGenerationHistory = () => {
     if (!user) return false;
 
     try {
-      const { error } = await (supabase
-        .from('generation_history') as any)
+      const { error } = await supabase
+        .from('generation_history')
         .update({ is_saved: isSaved })
         .eq('id', id)
         .eq('user_id', user.id);

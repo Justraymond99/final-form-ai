@@ -17,7 +17,15 @@ interface PremiumTemplate {
   description: string;
   difficulty: string;
   estimated_duration: number;
-  exercises: any[];
+  exercises: Array<{
+    name: string;
+    sets: number;
+    reps: string;
+    rest: number;
+    weight?: string;
+    height?: string;
+    [key: string]: unknown;
+  }>;
   category: string;
   features: string[];
   is_premium: boolean;

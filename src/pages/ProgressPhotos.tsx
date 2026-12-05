@@ -95,7 +95,7 @@ const ProgressPhotos = () => {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (photo: any) => {
+    mutationFn: async (photo: { id: string; photo_url: string }) => {
       const { error: storageError } = await supabase.storage
         .from('progress-photos')
         .remove([photo.photo_url]);
@@ -160,7 +160,7 @@ const ProgressPhotos = () => {
                 </div>
                 <div>
                   <Label>Photo Type</Label>
-                  <Select value={photoType} onValueChange={(v: any) => setPhotoType(v)}>
+                  <Select value={photoType} onValueChange={(v) => setPhotoType(v as 'front' | 'side' | 'back' | 'other')}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>

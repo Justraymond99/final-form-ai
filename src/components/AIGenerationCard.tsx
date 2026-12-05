@@ -13,7 +13,7 @@ interface AIGenerationCardProps {
   gradient: string;
   placeholder: string;
   type: 'workout' | 'meal';
-  onGenerated?: (result: any) => void;
+  onGenerated?: (result: Record<string, unknown>) => void;
 }
 
 export const AIGenerationCard: React.FC<AIGenerationCardProps> = ({
@@ -26,7 +26,7 @@ export const AIGenerationCard: React.FC<AIGenerationCardProps> = ({
 }) => {
   const [prompt, setPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedContent, setGeneratedContent] = useState<any>(null);
+  const [generatedContent, setGeneratedContent] = useState<Record<string, unknown> | null>(null);
   const { toast } = useToast();
 
   const handleGenerate = async () => {

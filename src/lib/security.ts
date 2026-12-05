@@ -79,11 +79,11 @@ export const ValidationSchemas = {
   }
 } as const;
 
-export const validateInput = (data: any, schema: ValidationSchema): { valid: boolean; errors: string[] } => {
+export const validateInput = (data: Record<string, unknown>, schema: ValidationSchema): { valid: boolean; errors: string[] } => {
   const errors: string[] = [];
   
   // Sanitize input first
-  const sanitizedData = sanitizeInput(data);
+  const sanitizedData = sanitizeInput(data) as Record<string, unknown>;
   
   for (const [field, rules] of Object.entries(schema)) {
     const value = sanitizedData[field];
@@ -118,7 +118,7 @@ export const validateInput = (data: any, schema: ValidationSchema): { valid: boo
         errors.push(`${field} must be no more than ${rules.max}`);
       }
       
-      if (rules.enum && !rules.enum.includes(value)) {
+      if (rules.enum && (typeof value !== 'string' || !rules.enum.includes(value))) {
         errors.push(`${field} must be one of: ${rules.enum.join(', ')}`);
       }
     }
@@ -127,7 +127,7 @@ export const validateInput = (data: any, schema: ValidationSchema): { valid: boo
   return { valid: errors.length === 0, errors };
 };
 
-export const sanitizeInput = (input: any): any => {
+export const sanitizeInput = (input: unknown): unknown => {
   if (typeof input === 'string') {
     return input
       .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
@@ -152,10 +152,10 @@ export const sanitizeInput = (input: any): any => {
   }
   
   if (typeof input === 'object' && input !== null) {
-    const sanitized: any = {};
+    const sanitized: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(input)) {
       if (typeof key === 'string' && key.length <= 100) {
-        sanitized[sanitizeInput(key)] = sanitizeInput(value);
+        sanitized[String(sanitizeInput(key))] = sanitizeInput(value);
       }
     }
     return sanitized;
@@ -193,14 +193,29 @@ export const checkRateLimit = (key: string, maxRequests: number = 10, windowMs: 
   return true;
 };
 
+interface DynamicQueryBuilder {
+  select: (columns?: string) => DynamicFilterBuilder;
+  insert: (data: unknown) => Promise<unknown>;
+  update: (data: unknown) => DynamicFilterBuilder;
+  delete: () => DynamicFilterBuilder;
+}
+
+interface DynamicFilterBuilder extends PromiseLike<unknown> {
+  eq: (column: string, value: unknown) => DynamicFilterBuilder;
+}
+
+type DynamicSupabaseClient = {
+  from: (table: string) => DynamicQueryBuilder;
+};
+
 // Secure wrapper for common Supabase operations
 export const secureSupabaseCall = {
-  async select(tableName: string, columns: string = '*', filters?: Record<string, any>) {
+  async select(tableName: string, columns: string = '*', filters?: Record<string, unknown>) {
     if (!checkRateLimit(`${tableName}_select`, 50, 60000)) {
       throw new Error('Rate limit exceeded');
     }
     
-    let query = (supabase as any).from(tableName).select(columns);
+    let query = (supabase as unknown as DynamicSupabaseClient).from(tableName).select(columns);
     
     if (filters) {
       Object.entries(filters).forEach(([key, value]) => {
@@ -211,22 +226,22 @@ export const secureSupabaseCall = {
     return await query;
   },
 
-  async insert(tableName: string, data: any) {
+  async insert(tableName: string, data: unknown) {
     if (!checkRateLimit(`${tableName}_insert`, 20, 60000)) {
       throw new Error('Rate limit exceeded');
     }
     
     const sanitizedData = sanitizeInput(data);
-    return await (supabase as any).from(tableName).insert(sanitizedData);
+    return await (supabase as unknown as DynamicSupabaseClient).from(tableName).insert(sanitizedData);
   },
 
-  async update(tableName: string, data: any, filters: Record<string, any>) {
+  async update(tableName: string, data: unknown, filters: Record<string, unknown>) {
     if (!checkRateLimit(`${tableName}_update`, 30, 60000)) {
       throw new Error('Rate limit exceeded');
     }
     
     const sanitizedData = sanitizeInput(data);
-    let query = (supabase as any).from(tableName).update(sanitizedData);
+    let query = (supabase as unknown as DynamicSupabaseClient).from(tableName).update(sanitizedData);
     
     Object.entries(filters).forEach(([key, value]) => {
       query = query.eq(key, value);
@@ -235,12 +250,12 @@ export const secureSupabaseCall = {
     return await query;
   },
 
-  async delete(tableName: string, filters: Record<string, any>) {
+  async delete(tableName: string, filters: Record<string, unknown>) {
     if (!checkRateLimit(`${tableName}_delete`, 10, 60000)) {
       throw new Error('Rate limit exceeded');
     }
     
-    let query = (supabase as any).from(tableName).delete();
+    let query = (supabase as unknown as DynamicSupabaseClient).from(tableName).delete();
     
     Object.entries(filters).forEach(([key, value]) => {
       query = query.eq(key, value);
@@ -295,7 +310,7 @@ export const initializeSecurity = () => {
 };
 
 // Security audit logging
-export const logSecurityEvent = async (event: string, details?: any) => {
+export const logSecurityEvent = async (event: string, details?: unknown) => {
   try {
     await supabase.functions.invoke('security-middleware', {
       body: {

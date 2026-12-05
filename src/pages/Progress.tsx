@@ -13,6 +13,15 @@ import { useCustomGoals } from "@/hooks/useCustomGoals";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
+interface PresetGoalRow {
+  id: string;
+  title: string;
+  current_value: number | null;
+  target_value: number;
+  unit: string;
+  completed: boolean | null;
+}
+
 const Progress = () => {
   const { user } = useSecureAuth();
   const { data: dailyData } = useDailyTracking();
@@ -20,7 +29,7 @@ const Progress = () => {
   const { achievements, getCompletedAchievements, loading: achievementsLoading } = useAchievements();
   const { goals: customGoals } = useCustomGoals();
   const [workoutDays, setWorkoutDays] = useState<string[]>([]);
-  const [presetGoals, setPresetGoals] = useState<any[]>([]);
+  const [presetGoals, setPresetGoals] = useState<PresetGoalRow[]>([]);
 
   // Get workout days from actual data
   useEffect(() => {

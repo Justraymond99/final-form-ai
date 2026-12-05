@@ -31,13 +31,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+type MultiWeekPlanRecord = ReturnType<typeof useMultiWeekPlans>['workoutPlans'][number];
+
 const Workouts = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { templates, recentWorkouts: dbRecentWorkouts, startWorkout, deleteTemplate } = useWorkouts();
   const { workoutPlans, deleteMultiWeekPlan, fetchMultiWeekPlans, loading: plansLoading } = useMultiWeekPlans();
   const [showScheduler, setShowScheduler] = useState<string | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<MultiWeekPlanRecord | null>(null);
   const [activeTab, setActiveTab] = useState("workouts");
 
   // Format recent workouts for display
@@ -50,19 +52,22 @@ const Workouts = () => {
   }));
 
   // Format templates for display
-  const workoutTemplates = templates.map(template => ({
-    id: template.id,
-    name: template.name,
-    type: template.type,
-    exercises: Array.isArray(template.exercises) ? template.exercises.length : 0,
-    difficulty: template.difficulty,
-    scheduled_days: (template as any).scheduled_days || []
-  }));
+  const workoutTemplates = templates.map(template => {
+    const t = template as typeof template & { scheduled_days?: string[] };
+    return {
+      id: template.id,
+      name: template.name,
+      type: template.type,
+      exercises: Array.isArray(template.exercises) ? template.exercises.length : 0,
+      difficulty: template.difficulty,
+      scheduled_days: Array.isArray(t.scheduled_days) ? t.scheduled_days : []
+    };
+  });
 
   const handleStartWorkout = async (workoutId: string) => {
     // Ensure WorkoutSession receives the actual template exercises (not an empty/default session).
     const template = templates.find((t) => t.id === workoutId);
-    const templateExercises = (template as any)?.exercises;
+    const templateExercises = template?.exercises;
 
     if (Array.isArray(templateExercises) && templateExercises.length > 0) {
       localStorage.setItem(
@@ -70,7 +75,7 @@ const Workouts = () => {
         JSON.stringify({
           name: template?.name || "Workout",
           exercises_data: templateExercises,
-          duration_minutes: (template as any)?.estimated_duration || 30,
+          duration_minutes: template?.estimated_duration || 30,
         })
       );
     } else {

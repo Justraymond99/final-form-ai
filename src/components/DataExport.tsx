@@ -5,11 +5,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Download, FileJson, FileSpreadsheet, Loader2, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
 import { useToast } from "@/hooks/use-toast";
 import { analytics } from "@/lib/analytics";
 
 type ExportFormat = "csv" | "json";
+type ExportRow = Record<string, unknown>;
 
 const DATA_CATEGORIES = [
   { id: "workouts", label: "Workout Sessions", table: "workout_sessions" },
@@ -21,6 +23,8 @@ const DATA_CATEGORIES = [
   { id: "daily_tracking", label: "Daily Tracking", table: "daily_tracking" },
   { id: "achievements", label: "Achievements", table: "achievements" },
 ] as const;
+
+type ExportTableName = (typeof DATA_CATEGORIES)[number]["table"];
 
 export const DataExport = () => {
   const { user } = useSecureAuth();
@@ -49,7 +53,7 @@ export const DataExport = () => {
     URL.revokeObjectURL(url);
   };
 
-  const toCsv = (data: any[]): string => {
+  const toCsv = (data: ExportRow[]): string => {
     if (!data.length) return "";
     const headers = Object.keys(data[0]);
     const rows = data.map((row) =>
@@ -69,14 +73,15 @@ export const DataExport = () => {
     if (!user || selectedCategories.length === 0) return;
 
     setIsExporting(true);
-    const exportData: Record<string, any[]> = {};
+    const exportData: Record<string, ExportRow[]> = {};
 
     try {
       for (const cat of DATA_CATEGORIES.filter((c) =>
         selectedCategories.includes(c.id)
       )) {
+        const table = cat.table as ExportTableName & keyof Database["public"]["Tables"];
         const { data, error } = await supabase
-          .from(cat.table as any)
+          .from(table)
           .select("*")
           .eq("user_id", user.id)
           .order("created_at", { ascending: false });

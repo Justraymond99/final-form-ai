@@ -155,7 +155,10 @@ const Index = () => {
     
     // Find workout scheduled for today
     const todaysWorkout = templates.find(template => {
-      const scheduledDays = Array.isArray((template as any).scheduled_days) ? (template as any).scheduled_days : [];
+      const templateWithSchedule = template as typeof template & { scheduled_days?: unknown };
+      const scheduledDays = Array.isArray(templateWithSchedule.scheduled_days)
+        ? templateWithSchedule.scheduled_days
+        : [];
       return scheduledDays.includes(today);
     });
 

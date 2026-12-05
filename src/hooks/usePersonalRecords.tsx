@@ -41,11 +41,11 @@ export const usePersonalRecords = () => {
 
       if (error) throw error;
       setRecords(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching PRs:", error);
       toast({
         title: "Error loading PRs",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to load PRs",
         variant: "destructive",
       });
     } finally {

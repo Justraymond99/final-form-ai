@@ -539,9 +539,10 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         return data.displayName.trim().length > 0;
       case 2:
         return data.goals.length > 0;
-      case 3:
+      case 3: {
         const hasHeight = data.heightUnit === 'cm' ? data.height > 0 : (data.heightFt > 0 || data.heightIn > 0);
         return data.age > 0 && hasHeight && data.weight > 0 && data.fitnessLevel;
+      }
       case 4:
         return data.dietaryPreferences.length > 0;
       case 5:

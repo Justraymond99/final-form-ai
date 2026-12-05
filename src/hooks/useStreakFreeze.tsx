@@ -62,7 +62,7 @@ export const useStreakFreeze = () => {
         description: "Your streak is protected for today.",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       if (error.message?.includes("unique")) {
         toast.error("Already frozen", {
           description: "This day is already frozen.",

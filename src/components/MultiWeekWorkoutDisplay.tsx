@@ -25,10 +25,40 @@ import {
   Info
 } from "lucide-react";
 
+interface WorkoutExercise {
+  exercise?: string;
+  name?: string;
+  sets?: number;
+  reps?: string | number;
+  rest_seconds?: number;
+  instructions?: string;
+  [key: string]: unknown;
+}
+interface PlanWorkout {
+  day?: string;
+  workout_name?: string;
+  name?: string;
+  type?: string;
+  duration?: number | string;
+  exercises?: WorkoutExercise[];
+  [key: string]: unknown;
+}
+interface WeeklyPlan {
+  focus?: string;
+  description?: string;
+  workouts?: PlanWorkout[];
+  [key: string]: unknown;
+}
+interface MultiWeekWorkoutPlanShape {
+  weeks?: number;
+  difficulty?: string;
+  weekly_plans?: WeeklyPlan[];
+  [key: string]: unknown;
+}
 interface MultiWeekWorkoutDisplayProps {
-  workoutPlan: any;
+  workoutPlan: MultiWeekWorkoutPlanShape;
   onSave?: (name: string, description: string) => void;
-  onStartWorkout?: (workout: any) => void;
+  onStartWorkout?: (workout: PlanWorkout) => void;
 }
 
 export const MultiWeekWorkoutDisplay = ({ 
@@ -42,7 +72,7 @@ export const MultiWeekWorkoutDisplay = ({
   const [planName, setPlanName] = useState("");
   const [planDescription, setPlanDescription] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [selectedWorkout, setSelectedWorkout] = useState<any>(null);
+  const [selectedWorkout, setSelectedWorkout] = useState<PlanWorkout | null>(null);
 
   const handleSave = async () => {
     if (!planName.trim()) {
@@ -76,10 +106,10 @@ export const MultiWeekWorkoutDisplay = ({
       } else {
         throw new Error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Save failed",
-        description: error.message || "Failed to save workout program",
+        description: error instanceof Error ? error.message : "Failed to save workout program",
         variant: "destructive",
       });
     } finally {
@@ -87,7 +117,7 @@ export const MultiWeekWorkoutDisplay = ({
     }
   };
 
-  const handleStartWorkout = (workout: any) => {
+  const handleStartWorkout = (workout: PlanWorkout) => {
     onStartWorkout?.(workout);
   };
 
@@ -97,10 +127,10 @@ export const MultiWeekWorkoutDisplay = ({
 
   const weeks = workoutPlan.weeks || workoutPlan.weekly_plans?.length || 1;
   const weeklyPlans = workoutPlan.weekly_plans || [];
-  const totalWorkouts = weeklyPlans.reduce((total: number, week: any) => 
+  const totalWorkouts = weeklyPlans.reduce((total: number, week: WeeklyPlan) => 
     total + (week.workouts?.length || 0), 0);
-  const totalMinutes = weeklyPlans.reduce((total: number, week: any) => 
-    total + (week.workouts?.reduce((wTotal: number, workout: any) => 
+  const totalMinutes = weeklyPlans.reduce((total: number, week: WeeklyPlan) => 
+    total + (week.workouts?.reduce((wTotal: number, workout: PlanWorkout) => 
       wTotal + (Number(workout.duration) || 0), 0) || 0), 0);
   const totalHours = Math.round(totalMinutes / 60 * 10) / 10;
 
@@ -203,14 +233,14 @@ export const MultiWeekWorkoutDisplay = ({
           {/* Weekly Tabs */}
           <Tabs defaultValue="week-1" className="w-full">
             <TabsList className="w-full flex flex-wrap h-auto gap-1 p-1">
-              {weeklyPlans.map((_: any, index: number) => (
+              {weeklyPlans.map((_: WeeklyPlan, index: number) => (
                 <TabsTrigger key={`week-${index + 1}`} value={`week-${index + 1}`} className="text-xs px-2 py-1">
                   W{index + 1}
                 </TabsTrigger>
               ))}
             </TabsList>
 
-            {weeklyPlans.map((week: any, weekIndex: number) => (
+            {weeklyPlans.map((week: WeeklyPlan, weekIndex: number) => (
               <TabsContent key={`week-${weekIndex + 1}`} value={`week-${weekIndex + 1}`} className="mt-3">
                 <div className="space-y-2">
                   {/* Week Header */}
@@ -224,7 +254,7 @@ export const MultiWeekWorkoutDisplay = ({
 
                   {/* Workout List - Tappable */}
                   <div className="space-y-2">
-                    {week.workouts?.map((workout: any, workoutIndex: number) => (
+                    {week.workouts?.map((workout: PlanWorkout, workoutIndex: number) => (
                       <div
                         key={workoutIndex}
                         className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border border-border/30 cursor-pointer hover:bg-muted transition-colors"
@@ -333,7 +363,7 @@ export const MultiWeekWorkoutDisplay = ({
                       Exercises ({selectedWorkout.exercises.length})
                     </h4>
                     <div className="space-y-3">
-                      {selectedWorkout.exercises.map((exercise: any, index: number) => (
+                      {selectedWorkout.exercises.map((exercise, index) => (
                         <div key={index} className="p-3 bg-muted rounded-lg border border-border/30">
                           <div className="flex items-start justify-between gap-2 mb-2">
                             <div>
