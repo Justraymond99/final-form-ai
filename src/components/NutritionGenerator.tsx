@@ -32,7 +32,7 @@ export const NutritionGenerator = () => {
   const [programLength, setProgramLength] = useState("1");
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedPlan, setGeneratedPlan] = useState<any>(null);
+  const [generatedPlan, setGeneratedPlan] = useState<Record<string, unknown> | null>(null);
   
   const rateLimitInfo = getRateLimitInfo('ai-nutrition-generator');
   const maxRequests = AI_RATE_LIMITS['ai-nutrition-generator']?.maxRequests || 15;
@@ -124,12 +124,13 @@ export const NutritionGenerator = () => {
         title: "Nutrition plan generated!",
         description: "Your personalized meal program is ready.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error generating nutrition plan:', error);
+      const err = error as { status?: number; message?: string };
       
       // Handle rate limit from error response
-      if (error?.status === 429 || error?.message?.includes('rate limit')) {
-        handleRateLimitError(error, 'ai-nutrition-generator');
+      if (err?.status === 429 || err?.message?.includes('rate limit')) {
+        handleRateLimitError(err, 'ai-nutrition-generator');
         return;
       }
       
@@ -143,11 +144,22 @@ export const NutritionGenerator = () => {
     }
   };
 
-  const handleAddMealToLog = async (meal: any) => {
+  const handleAddMealToLog = async (meal: {
+    meal_type?: string;
+    items?: Array<{
+      name: string;
+      quantity?: string | number;
+      unit?: string;
+      calories?: number;
+      protein_g?: number;
+      carbs_g?: number;
+      fat_g?: number;
+    }>;
+  }) => {
     if (!user) return;
 
     try {
-      const foodLogEntries = meal.items?.map((item: any) => ({
+      const foodLogEntries = meal.items?.map((item) => ({
         user_id: user.id,
         food_name: item.name,
         quantity: parseFloat(item.quantity?.toString().split(' ')[0]) || 1,

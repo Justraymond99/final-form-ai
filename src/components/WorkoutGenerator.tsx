@@ -17,8 +17,26 @@ import { Sparkles, Loader2, X } from "lucide-react";
 import { MultiWeekWorkoutDisplay } from "@/components/MultiWeekWorkoutDisplay";
 import { RateLimitIndicator } from "@/components/RateLimitIndicator";
 
+interface GeneratedWorkoutPlan {
+  name?: string;
+  description?: string;
+  difficulty?: string;
+  type?: string;
+  notes?: string;
+  estimated_duration?: number;
+  duration?: number;
+  target_muscles?: string[];
+  warm_up?: Array<Record<string, unknown>>;
+  main_exercises?: Array<Record<string, unknown>>;
+  cool_down?: Array<Record<string, unknown>>;
+  weekly_plans?: Array<Record<string, unknown>>;
+  weeks?: number;
+  workout_name?: string;
+  exercises?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
+}
 interface WorkoutGeneratorProps {
-  onWorkoutGenerated?: (workout: any) => void;
+  onWorkoutGenerated?: (workout: GeneratedWorkoutPlan) => void;
   onWorkoutSaved?: () => void;
 }
 
@@ -39,7 +57,7 @@ export const WorkoutGenerator = ({ onWorkoutGenerated, onWorkoutSaved }: Workout
   const [preferences, setPreferences] = useState("");
   const [programLength, setProgramLength] = useState("1");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedWorkout, setGeneratedWorkout] = useState<any>(null);
+  const [generatedWorkout, setGeneratedWorkout] = useState<GeneratedWorkoutPlan | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [workoutName, setWorkoutName] = useState("");
@@ -47,14 +65,14 @@ export const WorkoutGenerator = ({ onWorkoutGenerated, onWorkoutSaved }: Workout
   const [rateLimitInfo, setRateLimitInfo] = useState<{ remaining: number; max: number; resetAt: Date | null } | null>(null);
 
   // Normalize a single-workout plan into a multi-week shape expected by the display
-  const normalizePlan = (p: any) => {
-    if (!p || (p as any).weekly_plans) return p;
-    const toExercise = (e: any) => ({
-      exercise: e?.exercise || e?.name || 'Exercise',
-      sets: e?.sets ?? 1,
-      reps: e?.reps ?? (e?.duration_seconds ? `${e.duration_seconds}s` : '8-12'),
-      rest_seconds: e?.rest_seconds ?? 0,
-      instructions: e?.instructions || e?.tips || e?.benefits || ''
+  const normalizePlan = (p: GeneratedWorkoutPlan | null | undefined) => {
+    if (!p || p.weekly_plans) return p;
+    const toExercise = (e: Record<string, unknown>) => ({
+      exercise: (e?.exercise as string) || (e?.name as string) || 'Exercise',
+      sets: (e?.sets as number) ?? 1,
+      reps: (e?.reps as string | number) ?? (e?.duration_seconds ? `${e.duration_seconds}s` : '8-12'),
+      rest_seconds: (e?.rest_seconds as number) ?? 0,
+      instructions: (e?.instructions as string) || (e?.tips as string) || (e?.benefits as string) || ''
     });
     return {
       name: p.name,
@@ -170,7 +188,7 @@ export const WorkoutGenerator = ({ onWorkoutGenerated, onWorkoutSaved }: Workout
         console.error("Function error:", error);
         // Check for rate limit error
         const errorContext = error?.context;
-        if (errorContext?.status === 429 || (error as any)?.message?.includes('Rate limit')) {
+        if (errorContext?.status === 429 || error?.message?.includes('Rate limit')) {
           const errorData = typeof errorContext?.body === 'string' ? JSON.parse(errorContext.body) : errorContext?.body;
           const waitTime = errorData?.retryAfter ? Math.ceil(errorData.retryAfter / 60) : 60;
           setRateLimitInfo({ 
@@ -181,12 +199,12 @@ export const WorkoutGenerator = ({ onWorkoutGenerated, onWorkoutSaved }: Workout
           toast.error(`Rate limit exceeded. Please wait ${waitTime} minute${waitTime === 1 ? '' : 's'}.`);
           return;
         }
-        const msg = (error as any)?.message || "Failed to generate workout";
+        const msg = error?.message || "Failed to generate workout";
         toast.error(msg);
         return;
       }
 
-      const plan = (data as any)?.workout ?? data;
+      const plan = ((data as { workout?: GeneratedWorkoutPlan } | null)?.workout ?? data) as GeneratedWorkoutPlan;
       setGeneratedWorkout(plan);
       setWorkoutName(plan?.name || `${workoutType} Program`);
       
@@ -202,9 +220,9 @@ export const WorkoutGenerator = ({ onWorkoutGenerated, onWorkoutSaved }: Workout
       
       toast.success("Workout program generated successfully!");
       onWorkoutGenerated?.(plan);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Workout generation error:', error);
-      const msg = error?.message || "An error occurred while generating your workout";
+      const msg = error instanceof Error ? error.message : "An error occurred while generating your workout";
       if (msg.includes('Rate limit')) {
         toast.error('AI rate limit exceeded. Please try again in a minute.');
       } else if (msg.includes('AI credits')) {
@@ -217,7 +235,7 @@ export const WorkoutGenerator = ({ onWorkoutGenerated, onWorkoutSaved }: Workout
     }
   };
 
-  const handleStartWorkout = async (workout: any) => {
+  const handleStartWorkout = async (workout: GeneratedWorkoutPlan) => {
     if (!workout) return;
 
     try {

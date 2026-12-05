@@ -19,9 +19,14 @@ function log(level: 'info' | 'warn' | 'error', message: string, data?: unknown) 
   console.log(`[ai-recovery-coach] ${level.toUpperCase()}: ${message}`, safeData || '');
 }
 
+interface ExerciseEntry {
+  target_muscles?: string[];
+  targetMuscles?: string[];
+}
+
 interface WorkoutSession {
   name: string;
-  exercises_data: any;
+  exercises_data: ExerciseEntry[] | null;
   completed_at: string;
   duration_minutes: number;
 }
@@ -35,8 +40,8 @@ function analyzeMuscleGroups(workouts: WorkoutSession[]): Record<string, number>
     const daysAgo = Math.floor((now.getTime() - new Date(workout.completed_at).getTime()) / (1000 * 60 * 60 * 24));
     const fatigueMultiplier = Math.max(0, 1 - (daysAgo * 0.2)); // Decay over 5 days
 
-    const exercises = workout.exercises_data || [];
-    exercises.forEach((ex: any) => {
+    const exercises = Array.isArray(workout.exercises_data) ? workout.exercises_data : [];
+    exercises.forEach((ex) => {
       const muscles = ex.target_muscles || ex.targetMuscles || [];
       muscles.forEach((muscle: string) => {
         const normalizedMuscle = muscle.toLowerCase();

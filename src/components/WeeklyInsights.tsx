@@ -111,8 +111,12 @@ export const WeeklyInsights = () => {
       const thisWeekWaterMl = thisWeekWater?.reduce((sum, w) => sum + (w.amount_ml || 0), 0) || 0;
       const lastWeekWaterMl = lastWeekWater?.reduce((sum, w) => sum + (w.amount_ml || 0), 0) || 0;
 
-      const currentWeight = weights?.[0]?.weight_kg ? parseFloat(weights[0].weight_kg as any) : null;
-      const previousWeight = weights?.[1]?.weight_kg ? parseFloat(weights[1].weight_kg as any) : null;
+      const currentWeight = weights?.[0]?.weight_kg != null
+        ? parseFloat(String(weights[0].weight_kg))
+        : null;
+      const previousWeight = weights?.[1]?.weight_kg != null
+        ? parseFloat(String(weights[1].weight_kg))
+        : null;
 
       return {
         workouts: { current: thisWeekWorkoutCount, previous: lastWeekWorkoutCount },

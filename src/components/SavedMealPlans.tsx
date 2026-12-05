@@ -20,7 +20,7 @@ export const SavedMealPlans = () => {
   const [deletingPlan, setDeletingPlan] = useState<string | null>(null);
   const [addingMeal, setAddingMeal] = useState<string | null>(null);
   const [creatingList, setCreatingList] = useState<string | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<Record<string, unknown> | null>(null);
 
   const loading = mealPlansLoading || nutritionPlansLoading;
 
@@ -43,11 +43,24 @@ export const SavedMealPlans = () => {
     setCreatingList(null);
   };
 
-  const handleCreateShoppingListFromNutritionPlan = async (plan: any) => {
+  const handleCreateShoppingListFromNutritionPlan = async (plan: {
+    id: string;
+    name: string;
+    weekly_plans?: unknown;
+  }) => {
     setCreatingList(plan.id);
     
     // Extract shopping items from the weekly_plans
-    const weeklyPlans = plan.weekly_plans as any;
+    const weeklyPlans = plan.weekly_plans as {
+      shoppingList?: string[];
+      sampleDay?: {
+        breakfast?: { items?: string[] };
+        lunch?: { items?: string[] };
+        dinner?: { items?: string[] };
+      };
+      dailyCalories?: number;
+      macros?: Record<string, number>;
+    } | null;
     const shoppingItems: string[] = [];
     
     // Get shopping list from the plan data
@@ -195,7 +208,16 @@ export const SavedMealPlans = () => {
           <div className="space-y-4">
             {/* Multi-week Nutrition Plans */}
             {nutritionPlans.map((plan) => {
-              const weeklyPlans = plan.weekly_plans as any;
+              const weeklyPlans = plan.weekly_plans as {
+      shoppingList?: string[];
+      sampleDay?: {
+        breakfast?: { items?: string[] };
+        lunch?: { items?: string[] };
+        dinner?: { items?: string[] };
+      };
+      dailyCalories?: number;
+      macros?: Record<string, number>;
+    } | null;
               const dailyCalories = weeklyPlans?.dailyCalories;
               const macros = weeklyPlans?.macros;
               const sampleDay = weeklyPlans?.sampleDay;
@@ -291,7 +313,12 @@ export const SavedMealPlans = () => {
 
             {/* Regular Meal Plans */}
             {mealPlans.map((plan) => {
-              const planData = plan.plan_data as any;
+              const planData = plan.plan_data as {
+      dailyPlan?: {
+        meals?: Array<{ name: string; [key: string]: unknown }>;
+      };
+      [key: string]: unknown;
+    } | null;
               const dailyPlan = planData?.dailyPlan;
               
               return (
@@ -379,7 +406,7 @@ export const SavedMealPlans = () => {
                     <div className="space-y-2">
                       <p className="text-sm font-medium">Quick Add Meals:</p>
                       <div className="grid grid-cols-2 gap-2">
-                        {dailyPlan.meals.slice(0, 4).map((meal: any, index: number) => {
+                        {dailyPlan.meals.slice(0, 4).map((meal, index) => {
                           const mealType = meal.name.toLowerCase().replace(/\s+/g, '_');
                           const isAdding = addingMeal === `${plan.id}-${mealType}`;
                           

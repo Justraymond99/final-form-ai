@@ -287,7 +287,37 @@ async function getUserFitnessContext(userId: string) {
   }
 }
 
-function createSystemPrompt(userContext: any): string {
+interface WorkoutContextSummary {
+  name?: string;
+}
+
+interface UserProfileContext {
+  display_name?: string | null;
+  age?: number | null;
+  weight_kg?: number | null;
+  goal?: string | null;
+  fitness_goals?: string[] | null;
+}
+
+interface DailyTrackingContext {
+  calories_consumed?: number | null;
+  water_intake_ml?: number | null;
+  steps?: number | null;
+  workout_completed?: boolean | null;
+  workout_streak?: number | null;
+}
+
+interface UserFitnessContext {
+  profile?: UserProfileContext | null;
+  dailyTracking?: DailyTrackingContext | null;
+  recentWorkouts?: WorkoutContextSummary[];
+  workoutTemplates?: WorkoutContextSummary[];
+  recentFoodLogs?: unknown[];
+  goals?: unknown[];
+  achievements?: unknown[];
+}
+
+function createSystemPrompt(userContext: UserFitnessContext): string {
   const { profile, dailyTracking, recentWorkouts, workoutTemplates } = userContext;
 
   let prompt = `You are Athena, an intelligent AI fitness assistant. Be encouraging, specific, and use the user's data for personalized advice. Keep responses concise (2-3 paragraphs max).
@@ -317,13 +347,13 @@ TODAY'S PROGRESS:
   if (recentWorkouts && recentWorkouts.length > 0) {
     prompt += `
 
-RECENT WORKOUTS: ${recentWorkouts.slice(0, 3).map((w: any) => w.name).join(', ')}`;
+RECENT WORKOUTS: ${recentWorkouts.slice(0, 3).map((w) => w.name ?? 'Workout').join(', ')}`;
   }
 
   if (workoutTemplates && workoutTemplates.length > 0) {
     prompt += `
 
-AVAILABLE TEMPLATES: ${workoutTemplates.map((t: any) => t.name).join(', ')}`;
+AVAILABLE TEMPLATES: ${workoutTemplates.map((t) => t.name ?? 'Template').join(', ')}`;
   }
 
   prompt += `
@@ -333,7 +363,7 @@ Be conversational, motivational, and reference their specific data when giving a
   return prompt;
 }
 
-function getFallbackResponse(message: string, userContext: any): string {
+function getFallbackResponse(message: string, userContext: UserFitnessContext): string {
   const input = message.toLowerCase();
   const { profile, dailyTracking, workoutTemplates } = userContext;
   

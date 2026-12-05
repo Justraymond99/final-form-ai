@@ -38,7 +38,7 @@ export const AdvancedGoalTracking = () => {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [selectedGoal, setSelectedGoal] = useState<string>("");
   const [analytics, setAnalytics] = useState<GoalAnalytics | null>(null);
-  const [progressData, setProgressData] = useState<any[]>([]);
+  const [progressData, setProgressData] = useState<Array<Record<string, string | number>>>([]);
   const [timeRange, setTimeRange] = useState<"7" | "30" | "90">("30");
   const [loading, setLoading] = useState(false);
 

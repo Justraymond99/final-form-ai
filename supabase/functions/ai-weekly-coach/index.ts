@@ -19,8 +19,27 @@ function log(level: 'info' | 'warn' | 'error', message: string, data?: unknown) 
   console.log(`[ai-weekly-coach] ${level.toUpperCase()}: ${message}`, safeData || '');
 }
 
+interface WeeklyWorkoutRow {
+  duration_minutes?: number | null;
+  completed_at: string;
+  exercises_data?: unknown[] | null;
+}
+
+interface WeeklyFoodLogRow {
+  calories?: number | null;
+}
+
+interface WeeklyWaterLogRow {
+  amount_ml?: number | null;
+}
+
 // Calculate weekly stats
-function calculateWeeklyStats(workouts: any[], foodLogs: any[], waterLogs: any[], tracking: any[]) {
+function calculateWeeklyStats(
+  workouts: WeeklyWorkoutRow[],
+  foodLogs: WeeklyFoodLogRow[],
+  waterLogs: WeeklyWaterLogRow[],
+  _tracking: unknown[]
+) {
   const totalWorkouts = workouts.length;
   const totalDuration = workouts.reduce((sum, w) => sum + (w.duration_minutes || 0), 0);
   const totalCaloriesLogged = foodLogs.reduce((sum, f) => sum + (f.calories || 0), 0);

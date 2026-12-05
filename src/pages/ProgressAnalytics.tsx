@@ -36,7 +36,7 @@ const ProgressAnalytics = () => {
       
       return data?.filter(d => d.weight_kg != null).map(d => ({
         date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        weight: parseFloat(d.weight_kg as any),
+        weight: Number(d.weight_kg),
       })) || [];
     },
     enabled: !!user,
@@ -108,9 +108,9 @@ const ProgressAnalytics = () => {
 
       return data?.map(d => ({
         date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        chest: d.chest_cm ? parseFloat(d.chest_cm as any) : null,
-        waist: d.waist_cm ? parseFloat(d.waist_cm as any) : null,
-        arms: d.arms_cm ? parseFloat(d.arms_cm as any) : null,
+        chest: d.chest_cm != null ? Number(d.chest_cm) : null,
+        waist: d.waist_cm != null ? Number(d.waist_cm) : null,
+        arms: d.arms_cm != null ? Number(d.arms_cm) : null,
       })).filter(d => d.chest || d.waist || d.arms) || [];
     },
     enabled: !!user,

@@ -2,6 +2,16 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
 
+interface MultiWeekExercise {
+  name?: string;
+  exercise?: string;
+  sets?: number;
+  reps?: string | number;
+  rest?: number;
+  rest_seconds?: number;
+  [key: string]: unknown;
+}
+
 interface MultiWeekWorkoutPlan {
   id: string;
   name: string;
@@ -16,7 +26,7 @@ interface MultiWeekWorkoutPlan {
       workout_name: string;
       type: string;
       duration: number;
-      exercises: any[];
+      exercises: MultiWeekExercise[];
     }>;
   }[];
   created_at: string;
@@ -34,8 +44,8 @@ interface MultiWeekNutritionPlan {
     daily_calories: number;
     meal_plans: Array<{
       day: string;
-      meals: any[];
-      shopping_list: any[];
+      meals: Array<Record<string, unknown>>;
+      shopping_list: Array<Record<string, unknown> | string>;
     }>;
   }[];
   created_at: string;
@@ -66,7 +76,7 @@ export const useMultiWeekPlans = () => {
 
       // Fetch multi-week workout plans
       const { data: workoutData, error: workoutError } = await supabase
-        .from('multi_week_workout_plans' as any)
+        .from('multi_week_workout_plans')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
@@ -75,7 +85,7 @@ export const useMultiWeekPlans = () => {
 
       // Fetch multi-week nutrition plans  
       const { data: nutritionData, error: nutritionError } = await supabase
-        .from('multi_week_nutrition_plans' as any)
+        .from('multi_week_nutrition_plans')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
@@ -96,10 +106,14 @@ export const useMultiWeekPlans = () => {
 
     try {
       const { data, error } = await supabase
-        .from('multi_week_workout_plans' as any)
+        .from('multi_week_workout_plans')
         .insert({
           user_id: user.id,
-          ...plan
+          name: plan.name,
+          description: plan.description,
+          weeks: plan.weeks,
+          difficulty: plan.difficulty,
+          weekly_plans: plan.weekly_plans as unknown as never,
         })
         .select()
         .single();
@@ -108,9 +122,9 @@ export const useMultiWeekPlans = () => {
 
       setWorkoutPlans(prev => [data as unknown as MultiWeekWorkoutPlan, ...prev]);
       return { success: true, data };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving multi-week workout plan:', error);
-      return { success: false, error: error.message };
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to save workout plan' };
     }
   };
 
@@ -119,10 +133,14 @@ export const useMultiWeekPlans = () => {
 
     try {
       const { data, error } = await supabase
-        .from('multi_week_nutrition_plans' as any)
+        .from('multi_week_nutrition_plans')
         .insert({
           user_id: user.id,
-          ...plan
+          name: plan.name,
+          description: plan.description,
+          weeks: plan.weeks,
+          goal: plan.goal,
+          weekly_plans: plan.weekly_plans as unknown as never,
         })
         .select()
         .single();
@@ -131,9 +149,9 @@ export const useMultiWeekPlans = () => {
 
       setNutritionPlans(prev => [data as unknown as MultiWeekNutritionPlan, ...prev]);
       return { success: true, data };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving multi-week nutrition plan:', error);
-      return { success: false, error: error.message };
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to save nutrition plan' };
     }
   };
 
@@ -144,7 +162,7 @@ export const useMultiWeekPlans = () => {
       const table = type === 'workout' ? 'multi_week_workout_plans' : 'multi_week_nutrition_plans';
       
       const { error } = await supabase
-        .from(table as any)
+        .from(table)
         .delete()
         .eq('id', planId)
         .eq('user_id', user.id);
@@ -158,9 +176,9 @@ export const useMultiWeekPlans = () => {
       }
 
       return { success: true };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting multi-week plan:', error);
-      return { success: false, error: error.message };
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to delete plan' };
     }
   };
 

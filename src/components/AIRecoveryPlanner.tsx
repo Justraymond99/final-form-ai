@@ -29,14 +29,56 @@ import { useRateLimitStatus } from "@/hooks/useRateLimitStatus";
 import { RateLimitIndicator } from "@/components/RateLimitIndicator";
 import { AI_RATE_LIMITS } from "@/lib/rateLimitConfig";
 
+interface RecoveryActivity {
+  activity: string;
+  duration_minutes?: number;
+  intensity?: string;
+  instructions?: string;
+  benefits?: string;
+}
+interface RecoveryStretch {
+  stretch: string;
+  duration_seconds?: number;
+  instructions?: string;
+  frequency?: string;
+  target_muscles?: string[];
+}
+interface RecoveryTechnique {
+  technique: string;
+  duration_minutes?: number;
+  instructions?: string;
+  when_to_use?: string;
+  equipment_needed?: string;
+}
+interface RecoveryNutrition {
+  category?: string;
+  recommendation?: string;
+  timing?: string;
+  reasoning?: string;
+}
+interface RecoverySleepTip {
+  tip: string;
+  implementation?: string;
+  benefit?: string;
+}
+interface RecoveryPlan {
+  active_recovery?: RecoveryActivity[];
+  stretching_routine?: RecoveryStretch[];
+  recovery_techniques?: RecoveryTechnique[];
+  nutrition_recommendations?: RecoveryNutrition[];
+  sleep_optimization?: RecoverySleepTip[];
+  next_workout_readiness?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
 interface AIRecoveryPlannerProps {
-  onRecoveryPlanGenerated?: (plan: any) => void;
+  onRecoveryPlanGenerated?: (plan: RecoveryPlan) => void;
 }
 
 export const AIRecoveryPlanner = ({ onRecoveryPlanGenerated }: AIRecoveryPlannerProps) => {
   const { user } = useSecureAuth();
   const [isGenerating, setIsGenerating] = useState(false);
-  const [recoveryPlan, setRecoveryPlan] = useState<any>(null);
+  const [recoveryPlan, setRecoveryPlan] = useState<RecoveryPlan | null>(null);
   const { updateRateLimitFromResponse, handleRateLimitError, getRateLimitInfo } = useRateLimitStatus();
   
   const rateLimitInfo = getRateLimitInfo('ai-recovery-planner');
@@ -121,10 +163,11 @@ export const AIRecoveryPlanner = ({ onRecoveryPlanGenerated }: AIRecoveryPlanner
       onRecoveryPlanGenerated?.(response.data.recovery_plan);
       toast.success("AI recovery plan generated successfully!");
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Recovery plan generation error:', error);
-      if (error?.status === 429 || error?.message?.includes('rate limit')) {
-        handleRateLimitError(error, 'ai-recovery-planner');
+      const err = error as { status?: number; message?: string };
+      if (err?.status === 429 || err?.message?.includes('rate limit')) {
+        handleRateLimitError(err, 'ai-recovery-planner');
         return;
       }
       toast.error("An error occurred while generating your recovery plan");
@@ -345,7 +388,7 @@ export const AIRecoveryPlanner = ({ onRecoveryPlanGenerated }: AIRecoveryPlanner
                   Active Recovery
                 </h4>
                 <div className="space-y-3">
-                  {recoveryPlan.active_recovery.map((activity: any, index: number) => (
+                  {recoveryPlan.active_recovery.map((activity, index) => (
                     <div key={index} className="p-4 border rounded-md">
                       <div className="flex justify-between items-start mb-2">
                         <span className="font-medium">{activity.activity}</span>
@@ -372,7 +415,7 @@ export const AIRecoveryPlanner = ({ onRecoveryPlanGenerated }: AIRecoveryPlanner
                     Stretching Routine
                   </h4>
                   <div className="space-y-3">
-                    {recoveryPlan.stretching_routine.map((stretch: any, index: number) => (
+                    {recoveryPlan.stretching_routine.map((stretch, index) => (
                       <div key={index} className="p-3 bg-muted rounded-md">
                         <div className="flex justify-between items-start mb-2">
                           <span className="font-medium">{stretch.stretch}</span>
@@ -406,7 +449,7 @@ export const AIRecoveryPlanner = ({ onRecoveryPlanGenerated }: AIRecoveryPlanner
                     Recovery Techniques
                   </h4>
                   <div className="space-y-3">
-                    {recoveryPlan.recovery_techniques.map((technique: any, index: number) => (
+                    {recoveryPlan.recovery_techniques.map((technique, index) => (
                       <div key={index} className="p-4 border rounded-md">
                         <div className="flex justify-between items-start mb-2">
                           <span className="font-medium">{technique.technique}</span>
@@ -434,7 +477,7 @@ export const AIRecoveryPlanner = ({ onRecoveryPlanGenerated }: AIRecoveryPlanner
                     Nutrition for Recovery
                   </h4>
                   <div className="space-y-3">
-                    {recoveryPlan.nutrition_recommendations.map((nutrition: any, index: number) => (
+                    {recoveryPlan.nutrition_recommendations.map((nutrition, index) => (
                       <div key={index} className="p-3 bg-orange-50 border border-orange-200 rounded-md">
                         <div className="flex items-start gap-2">
                           <Badge variant="outline" className="text-xs">{nutrition.category}</Badge>
@@ -459,7 +502,7 @@ export const AIRecoveryPlanner = ({ onRecoveryPlanGenerated }: AIRecoveryPlanner
                     Sleep Optimization
                   </h4>
                   <div className="space-y-2">
-                    {recoveryPlan.sleep_optimization.map((tip: any, index: number) => (
+                    {recoveryPlan.sleep_optimization.map((tip, index) => (
                       <div key={index} className="p-3 bg-purple-50 border border-purple-200 rounded-md">
                         <p className="text-sm font-medium">{tip.tip}</p>
                         <p className="text-xs text-muted-foreground mt-1">{tip.implementation}</p>

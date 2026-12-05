@@ -216,7 +216,7 @@ export interface PendingWorkout {
   localId?: number;
   userId: string;
   name: string;
-  exercisesData: any;
+  exercisesData: unknown;
   startedAt: string;
   completedAt?: string;
   durationMinutes?: number;
@@ -254,7 +254,7 @@ export interface SyncQueueItem {
   id: string;
   type: "workout" | "foodLog" | "waterLog";
   action: "create" | "update" | "delete";
-  data: any;
+  data: unknown;
   timestamp: string;
   retries: number;
 }

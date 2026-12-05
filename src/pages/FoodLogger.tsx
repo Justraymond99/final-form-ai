@@ -36,6 +36,26 @@ interface LoggedFood extends FoodItem {
   timestamp: Date;
 }
 
+interface AISuggestion {
+  name: string;
+  brand?: string;
+  reason?: string;
+}
+
+interface SearchFoodApiResult {
+  foodId: string;
+  label: string;
+  brand?: string | null;
+  nutrients: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number;
+    sodium: number;
+  };
+}
+
 const FoodLogger = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -50,7 +70,7 @@ const FoodLogger = () => {
   const [isLogging, setIsLogging] = useState(false);
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [aiSuggestions, setAiSuggestions] = useState<any[]>([]);
+  const [aiSuggestions, setAiSuggestions] = useState<AISuggestion[]>([]);
   const [loadingAI, setLoadingAI] = useState(false);
 
   useEffect(() => {
@@ -99,7 +119,7 @@ const FoodLogger = () => {
 
       if (error) throw error;
 
-      const foods = data.foods?.map((food: any) => ({
+      const foods = (data.foods as SearchFoodApiResult[] | undefined)?.map((food) => ({
         id: food.foodId,
         name: food.label,
         brand: food.brand || 'Generic',

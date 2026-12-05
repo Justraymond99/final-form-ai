@@ -16,7 +16,14 @@ interface PerformanceReport {
   customMetrics: Record<string, PerformanceMetric>;
 }
 
-// Thresholds based on Google's Core Web Vitals
+interface LayoutShiftEntry extends PerformanceEntry {
+  hadRecentInput?: boolean;
+  value: number;
+}
+
+interface FirstInputEntry extends PerformanceEntry {
+  processingStart?: number;
+}
 const THRESHOLDS = {
   lcp: { good: 2500, poor: 4000 },
   fid: { good: 100, poor: 300 },
@@ -70,7 +77,7 @@ class PerformanceMonitor {
     try {
       const observer = new PerformanceObserver((list) => {
         const entries = list.getEntries();
-        const lastEntry = entries[entries.length - 1] as any;
+        const lastEntry = entries[entries.length - 1];
         
         if (lastEntry) {
           this.report.lcp = {
@@ -84,7 +91,7 @@ class PerformanceMonitor {
       });
 
       observer.observe({ type: "largest-contentful-paint", buffered: true });
-    } catch (e) {
+    } catch {
       console.warn("[Performance] LCP observation not supported");
     }
   }
@@ -94,9 +101,9 @@ class PerformanceMonitor {
 
     try {
       const observer = new PerformanceObserver((list) => {
-        const entries = list.getEntries();
+        const entries = list.getEntries() as FirstInputEntry[];
         
-        entries.forEach((entry: any) => {
+        entries.forEach((entry) => {
           if (entry.processingStart && entry.startTime) {
             const fid = entry.processingStart - entry.startTime;
             this.report.fid = {
@@ -111,7 +118,7 @@ class PerformanceMonitor {
       });
 
       observer.observe({ type: "first-input", buffered: true });
-    } catch (e) {
+    } catch {
       console.warn("[Performance] FID observation not supported");
     }
   }
@@ -121,11 +128,11 @@ class PerformanceMonitor {
 
     let clsValue = 0;
     let sessionValue = 0;
-    let sessionEntries: any[] = [];
+    let sessionEntries: LayoutShiftEntry[] = [];
 
     try {
       const observer = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as any[]) {
+        for (const entry of list.getEntries() as LayoutShiftEntry[]) {
           if (!entry.hadRecentInput) {
             const firstSessionEntry = sessionEntries[0];
             const lastSessionEntry = sessionEntries[sessionEntries.length - 1];

@@ -51,8 +51,21 @@ serve(async (req) => {
       });
 
       if (response.ok) {
-        const data = await response.json();
-        products = data.items?.slice(0, 10).map((item: any) => ({
+        const data = (await response.json()) as {
+          items?: Array<{
+            itemId?: string | number;
+            name?: string;
+            brandName?: string;
+            salePrice?: number;
+            msrp?: number;
+            mediumImage?: string;
+            thumbnailImage?: string;
+            upc?: string;
+            categoryPath?: string;
+            productUrl?: string;
+          }>;
+        };
+        products = data.items?.slice(0, 10).map((item) => ({
           id: item.itemId,
           name: item.name,
           brand: item.brandName || 'Unknown',

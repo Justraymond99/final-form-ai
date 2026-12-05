@@ -36,13 +36,27 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+interface GoalItem {
+  id: string;
+  title: string;
+  description?: string | null;
+  goal_type: string;
+  target_value: number;
+  current_value: number | null;
+  unit: string;
+  target_date?: string | null;
+  completed?: boolean | null;
+  completed_at?: string | null;
+  isPreset?: boolean;
+}
+
 const Goals = () => {
   const { user } = useSecureAuth();
   const { goals: customGoals, loading, updateGoal, deleteGoal } = useCustomGoals();
   const { toast } = useToast();
-  const [presetGoals, setPresetGoals] = useState<any[]>([]);
+  const [presetGoals, setPresetGoals] = useState<GoalItem[]>([]);
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
-  const [selectedGoal, setSelectedGoal] = useState<any>(null);
+  const [selectedGoal, setSelectedGoal] = useState<GoalItem | null>(null);
   const [progressInput, setProgressInput] = useState("");
 
   // Fetch preset goals
@@ -66,10 +80,11 @@ const Goals = () => {
     fetchPresetGoals();
   }, [user]);
 
-  const handleUpdateProgress = async (goal: any, newValue: number) => {
+  const handleUpdateProgress = async (goal: GoalItem, newValue: number) => {
     const isCompleted = newValue >= goal.target_value;
     
     if (goal.isPreset) {
+      if (!user) return;
       // Update preset goal in goals table
       try {
         const { error } = await supabase
@@ -142,7 +157,7 @@ const Goals = () => {
     }
   };
 
-  const handleMarkComplete = async (goal: any) => {
+  const handleMarkComplete = async (goal: GoalItem) => {
     const result = await updateGoal(goal.id, {
       current_value: goal.target_value,
       completed: true,
@@ -157,7 +172,7 @@ const Goals = () => {
     }
   };
 
-  const handleResetGoal = async (goal: any) => {
+  const handleResetGoal = async (goal: GoalItem) => {
     const result = await updateGoal(goal.id, {
       current_value: 0,
       completed: false,
@@ -169,9 +184,9 @@ const Goals = () => {
     }
   };
 
-  const openUpdateDialog = (goal: any) => {
+  const openUpdateDialog = (goal: GoalItem) => {
     setSelectedGoal(goal);
-    setProgressInput(goal.current_value.toString());
+    setProgressInput((goal.current_value ?? 0).toString());
     setUpdateDialogOpen(true);
   };
 
