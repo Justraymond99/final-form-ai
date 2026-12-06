@@ -36,7 +36,7 @@ const ProgressAnalytics = () => {
       
       return data?.filter(d => d.weight_kg != null).map(d => ({
         date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        weight: parseFloat(d.weight_kg as any),
+        weight: Number(d.weight_kg),
       })) || [];
     },
     enabled: !!user,
@@ -108,10 +108,10 @@ const ProgressAnalytics = () => {
 
       return data?.map(d => ({
         date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        chest: d.chest_cm ? parseFloat(d.chest_cm as any) : null,
-        waist: d.waist_cm ? parseFloat(d.waist_cm as any) : null,
-        arms: d.arms_cm ? parseFloat(d.arms_cm as any) : null,
-      })).filter(d => d.chest || d.waist || d.arms) || [];
+        chest: d.chest_cm != null ? Number(d.chest_cm) : null,
+        waist: d.waist_cm != null ? Number(d.waist_cm) : null,
+        arms: d.arms_cm != null ? Number(d.arms_cm) : null,
+      })).filter(d => d.chest != null || d.waist != null || d.arms != null) || [];
     },
     enabled: !!user,
   });
@@ -271,7 +271,7 @@ const ProgressAnalytics = () => {
                       <YAxis />
                       <Tooltip />
                       <Legend />
-                      {measurementsData.some(d => d.chest) && (
+                      {measurementsData.some(d => d.chest != null) && (
                         <Line 
                           type="monotone" 
                           dataKey="chest" 
@@ -279,7 +279,7 @@ const ProgressAnalytics = () => {
                           name="Chest (cm)"
                         />
                       )}
-                      {measurementsData.some(d => d.waist) && (
+                      {measurementsData.some(d => d.waist != null) && (
                         <Line 
                           type="monotone" 
                           dataKey="waist" 
@@ -287,7 +287,7 @@ const ProgressAnalytics = () => {
                           name="Waist (cm)"
                         />
                       )}
-                      {measurementsData.some(d => d.arms) && (
+                      {measurementsData.some(d => d.arms != null) && (
                         <Line 
                           type="monotone" 
                           dataKey="arms" 

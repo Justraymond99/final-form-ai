@@ -1,14 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
-
-// Types for RevenueCat (defined here to avoid import issues in web)
-interface PurchasesPackage {
-  identifier: string;
-  packageType: string;
-  product: {
-    priceString: string;
-  };
-}
+type RevenueCatModule = typeof import("@revenuecat/purchases-capacitor");
 
 interface SubscriptionContextType {
   subscribed: boolean;
@@ -60,7 +53,7 @@ export const SubscriptionProvider = ({ children }: { children: React.ReactNode }
   const [loading, setLoading] = useState(false);
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
-  const [purchasesModule, setPurchasesModule] = useState<any>(null);
+  const [purchasesModule, setPurchasesModule] = useState<RevenueCatModule | null>(null);
   const [isIOSNative, setIsIOSNative] = useState(false);
   const [platformChecked, setPlatformChecked] = useState(false);
 
@@ -286,10 +279,16 @@ export const SubscriptionProvider = ({ children }: { children: React.ReactNode }
       }
       
       return false;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("[Subscription] Purchase error:", err);
-      
-      if (err.code === "1" || err.userCancelled) {
+
+      if (
+        typeof err === "object" &&
+        err !== null &&
+        ("code" in err || "userCancelled" in err) &&
+        ((err as { code?: string }).code === "1" ||
+          (err as { userCancelled?: boolean }).userCancelled === true)
+      ) {
         return false;
       }
       

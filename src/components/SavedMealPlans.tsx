@@ -10,7 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { formatLabel } from "@/lib/utils";
 import { ChefHat, Calendar, Target, Trash2, Play, Loader2, ShoppingCart } from "lucide-react";
 import { useState } from "react";
-import { MultiWeekNutritionDisplay } from "@/components/MultiWeekNutritionDisplay";
+import { MultiWeekNutritionDisplay, type NutritionPlanShape } from "@/components/MultiWeekNutritionDisplay";
+import type { MultiWeekNutritionPlan } from "@/hooks/useMultiWeekPlans";
 
 export const SavedMealPlans = () => {
   const { mealPlans, loading: mealPlansLoading, deleteMealPlan, addMealToFoodLog } = useMealPlans();
@@ -20,7 +21,7 @@ export const SavedMealPlans = () => {
   const [deletingPlan, setDeletingPlan] = useState<string | null>(null);
   const [addingMeal, setAddingMeal] = useState<string | null>(null);
   const [creatingList, setCreatingList] = useState<string | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<MultiWeekNutritionPlan | null>(null);
 
   const loading = mealPlansLoading || nutritionPlansLoading;
 
@@ -43,11 +44,24 @@ export const SavedMealPlans = () => {
     setCreatingList(null);
   };
 
-  const handleCreateShoppingListFromNutritionPlan = async (plan: any) => {
+  const handleCreateShoppingListFromNutritionPlan = async (plan: {
+    id: string;
+    name: string;
+    weekly_plans?: unknown;
+  }) => {
     setCreatingList(plan.id);
     
     // Extract shopping items from the weekly_plans
-    const weeklyPlans = plan.weekly_plans as any;
+    const weeklyPlans = plan.weekly_plans as {
+      shoppingList?: string[];
+      sampleDay?: {
+        breakfast?: { items?: string[] };
+        lunch?: { items?: string[] };
+        dinner?: { items?: string[] };
+      };
+      dailyCalories?: number;
+      macros?: Record<string, number>;
+    } | null;
     const shoppingItems: string[] = [];
     
     // Get shopping list from the plan data
@@ -195,7 +209,16 @@ export const SavedMealPlans = () => {
           <div className="space-y-4">
             {/* Multi-week Nutrition Plans */}
             {nutritionPlans.map((plan) => {
-              const weeklyPlans = plan.weekly_plans as any;
+              const weeklyPlans = plan.weekly_plans as {
+      shoppingList?: string[];
+      sampleDay?: {
+        breakfast?: { items?: string[] };
+        lunch?: { items?: string[] };
+        dinner?: { items?: string[] };
+      };
+      dailyCalories?: number;
+      macros?: Record<string, number>;
+    } | null;
               const dailyCalories = weeklyPlans?.dailyCalories;
               const macros = weeklyPlans?.macros;
               const sampleDay = weeklyPlans?.sampleDay;
@@ -291,7 +314,11 @@ export const SavedMealPlans = () => {
 
             {/* Regular Meal Plans */}
             {mealPlans.map((plan) => {
-              const planData = plan.plan_data as any;
+              const planData = plan.plan_data as {
+      dailyPlan?: {
+        meals?: Array<{ name: string; calories?: number }>;
+      };
+    } | null;
               const dailyPlan = planData?.dailyPlan;
               
               return (
@@ -379,7 +406,7 @@ export const SavedMealPlans = () => {
                     <div className="space-y-2">
                       <p className="text-sm font-medium">Quick Add Meals:</p>
                       <div className="grid grid-cols-2 gap-2">
-                        {dailyPlan.meals.slice(0, 4).map((meal: any, index: number) => {
+                        {dailyPlan.meals.slice(0, 4).map((meal, index) => {
                           const mealType = meal.name.toLowerCase().replace(/\s+/g, '_');
                           const isAdding = addingMeal === `${plan.id}-${mealType}`;
                           
@@ -416,11 +443,11 @@ export const SavedMealPlans = () => {
         <Dialog open={!!selectedPlan} onOpenChange={() => setSelectedPlan(null)}>
           <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto p-4">
             <DialogHeader>
-              <DialogTitle className="truncate">{selectedPlan?.name}</DialogTitle>
+              <DialogTitle className="truncate">{selectedPlan?.name ?? "Nutrition Plan"}</DialogTitle>
             </DialogHeader>
             {selectedPlan && (
               <MultiWeekNutritionDisplay 
-                nutritionPlan={selectedPlan.weekly_plans}
+                nutritionPlan={selectedPlan.weekly_plans as NutritionPlanShape}
                 onAddMealToLog={(meal) => {
                   toast({
                     title: "Meal added!",

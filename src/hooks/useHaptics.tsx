@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 // Check if we're on a mobile device with Capacitor available
 const isCapacitorAvailable = () => {
   return typeof window !== 'undefined' && 
-         (window as any).Capacitor !== undefined;
+         (window as Window & { Capacitor?: unknown }).Capacitor !== undefined;
 };
 
 export const useHaptics = () => {

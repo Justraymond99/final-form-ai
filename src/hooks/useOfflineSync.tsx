@@ -2,22 +2,50 @@ import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useSecureAuth } from '@/hooks/useSecureAuth';
+import type { Database } from '@/integrations/supabase/types';
+
+type FoodLogInsert = Database['public']['Tables']['food_logs']['Insert'];
+type WaterLogInsert = Database['public']['Tables']['water_logs']['Insert'];
+type WorkoutSessionInsert = Database['public']['Tables']['workout_sessions']['Insert'];
+type DailyTrackingInsert = Database['public']['Tables']['daily_tracking']['Insert'];
 
 interface OfflineData {
-  workoutTemplates: any[];
-  mealPlans: any[];
-  dailyTracking: any;
-  exercises: any[];
+  workoutTemplates: Array<Database['public']['Tables']['workout_templates']['Row']>;
+  mealPlans: Array<Database['public']['Tables']['meal_plans']['Row']>;
+  dailyTracking: Database['public']['Tables']['daily_tracking']['Row'] | null;
+  exercises: Array<Database['public']['Tables']['exercises']['Row']>;
   lastSync: string;
 }
 
-interface PendingSyncItem {
-  id: string;
-  type: 'workout_log' | 'food_log' | 'water_log' | 'daily_tracking';
-  data: any;
-  timestamp: number;
-  retryCount: number;
-}
+type PendingSyncItem =
+  | {
+      id: string;
+      type: 'food_log';
+      data: Omit<FoodLogInsert, 'user_id'>;
+      timestamp: number;
+      retryCount: number;
+    }
+  | {
+      id: string;
+      type: 'water_log';
+      data: Omit<WaterLogInsert, 'user_id'>;
+      timestamp: number;
+      retryCount: number;
+    }
+  | {
+      id: string;
+      type: 'workout_log';
+      data: Omit<WorkoutSessionInsert, 'user_id'>;
+      timestamp: number;
+      retryCount: number;
+    }
+  | {
+      id: string;
+      type: 'daily_tracking';
+      data: Omit<DailyTrackingInsert, 'user_id'>;
+      timestamp: number;
+      retryCount: number;
+    };
 
 const STORAGE_KEYS = {
   OFFLINE_DATA: 'ff_offline_data',
@@ -118,14 +146,17 @@ export const useOfflineSync = () => {
   }, [offlineData]);
 
   // Add item to pending sync queue
-  const addToPendingSync = useCallback((type: PendingSyncItem['type'], data: any) => {
-    const item: PendingSyncItem = {
+  const addToPendingSync = useCallback(<T extends PendingSyncItem['type']>(
+    type: T,
+    data: Extract<PendingSyncItem, { type: T }>['data']
+  ) => {
+    const item = {
       id: `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       type,
       data,
       timestamp: Date.now(),
       retryCount: 0
-    };
+    } as PendingSyncItem;
     
     const updated = [...pendingSync, item];
     setPendingSync(updated);
@@ -338,7 +369,7 @@ export const useOfflineSync = () => {
   }, [cacheWorkoutTemplates, cacheMealPlans, cacheExercises, cacheDailyTracking]);
 
   // Log food offline
-  const logFoodOffline = useCallback((foodData: any) => {
+  const logFoodOffline = useCallback((foodData: Omit<FoodLogInsert, 'user_id'>) => {
     const id = addToPendingSync('food_log', foodData);
     
     toast({
@@ -350,7 +381,7 @@ export const useOfflineSync = () => {
   }, [addToPendingSync, toast]);
 
   // Log water offline
-  const logWaterOffline = useCallback((waterData: any) => {
+  const logWaterOffline = useCallback((waterData: Omit<WaterLogInsert, 'user_id'>) => {
     const id = addToPendingSync('water_log', waterData);
     
     toast({
@@ -362,7 +393,7 @@ export const useOfflineSync = () => {
   }, [addToPendingSync, toast]);
 
   // Log workout offline
-  const logWorkoutOffline = useCallback((workoutData: any) => {
+  const logWorkoutOffline = useCallback((workoutData: Omit<WorkoutSessionInsert, 'user_id'>) => {
     const id = addToPendingSync('workout_log', workoutData);
     
     toast({

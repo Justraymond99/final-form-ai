@@ -97,10 +97,11 @@ export const RecoveryCoach = () => {
       
       setRecovery(response.data.recovery);
       setCurrentStreak(response.data.currentStreak || 0);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching recovery:', error);
-      if (error?.status === 429 || error?.message?.includes('rate limit')) {
-        handleRateLimitError(error, 'ai-recovery-coach');
+      const err = error as { status?: number; message?: string };
+      if (err?.status === 429 || err?.message?.includes('rate limit')) {
+        handleRateLimitError(err, 'ai-recovery-coach');
         return;
       }
       toast({

@@ -40,6 +40,34 @@ interface MealPlanItem {
   created_at: string;
 }
 
+interface MealPlanFoodInput {
+  name: string;
+  quantity: string;
+  calories?: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+}
+
+interface MealPlanMealInput {
+  name: string;
+  instructions?: string;
+  foods: MealPlanFoodInput[];
+}
+
+interface MealPlanInput {
+  goal?: string;
+  dietaryPreferences?: Json;
+  dailyPlan?: {
+    targetCalories?: number;
+    targetProtein?: number;
+    targetCarbs?: number;
+    targetFat?: number;
+    meals?: MealPlanMealInput[];
+  };
+  [key: string]: unknown;
+}
+
 export const useMealPlans = () => {
   const { user } = useSecureAuth();
   const [mealPlans, setMealPlans] = useState<MealPlan[]>([]);
@@ -72,7 +100,7 @@ export const useMealPlans = () => {
     fetchMealPlans();
   }, [user]);
 
-  const saveMealPlan = async (mealPlan: any, name: string, description?: string) => {
+  const saveMealPlan = async (mealPlan: MealPlanInput, name: string, description?: string) => {
     if (!user) return { success: false, error: 'User not authenticated' };
 
     try {
@@ -89,7 +117,7 @@ export const useMealPlans = () => {
           target_carbs: mealPlan.dailyPlan?.targetCarbs || null,
           target_fat: mealPlan.dailyPlan?.targetFat || null,
           dietary_preferences: mealPlan.dietaryPreferences || [],
-          plan_data: mealPlan,
+          plan_data: mealPlan as unknown as Json,
           is_active: false
         })
         .select()
@@ -99,8 +127,8 @@ export const useMealPlans = () => {
 
       // Save individual meal items for easy access
       if (mealPlan.dailyPlan?.meals) {
-        const mealItems = mealPlan.dailyPlan.meals.flatMap((meal: any) =>
-          meal.foods.map((food: any) => ({
+        const mealItems = mealPlan.dailyPlan.meals.flatMap((meal) =>
+          meal.foods.map((food) => ({
             meal_plan_id: savedPlan.id,
             user_id: user.id,
             meal_type: meal.name.toLowerCase().replace(/\s+/g, '_'),

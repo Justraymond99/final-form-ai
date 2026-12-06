@@ -66,7 +66,7 @@ const highlightIcons: Record<string, React.ReactNode> = {
 
 export const WeeklyCoachInsights = () => {
   const [insights, setInsights] = useState<WeeklyInsights | null>(null);
-  const [rawStats, setRawStats] = useState<any>(null);
+  const [rawStats, setRawStats] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const { toast } = useToast();

@@ -72,8 +72,21 @@ const WorkoutSession = () => {
         const exercisesArray = workout.exercises_data || workout.exercises || [];
         console.log("Exercises array:", exercisesArray);
 
+interface RawExerciseInput {
+  exercise?: string;
+  name?: string;
+  reps?: string | number;
+  target_reps?: string | number;
+  sets?: string | number;
+  target_sets?: string | number;
+  rest_seconds?: string | number;
+  rest?: string | number;
+  instructions?: string;
+  notes?: string;
+}
+
         if (Array.isArray(exercisesArray) && exercisesArray.length > 0) {
-          const convertedExercises = exercisesArray.map((ex: any, index: number) => {
+          const convertedExercises = (exercisesArray as RawExerciseInput[]).map((ex, index: number) => {
             console.log(`Converting exercise ${index}:`, ex);
 
             // Parse reps - could be "8-12", "10", "45s", etc.

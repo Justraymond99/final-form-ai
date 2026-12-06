@@ -39,7 +39,13 @@ export const WorkoutTimer = ({
   // Initialize audio context
   const getAudioContext = useCallback(() => {
     if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtx =
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) {
+        throw new Error("Web Audio API is unavailable in this browser");
+      }
+      audioContextRef.current = new AudioCtx();
     }
     return audioContextRef.current;
   }, []);

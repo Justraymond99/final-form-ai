@@ -111,7 +111,7 @@ function validateCSRFToken(req: Request, token: string): boolean {
   }
 }
 
-function sanitizeInput(input: any): any {
+function sanitizeInput(input: unknown): unknown {
   if (typeof input === 'string') {
     // Remove potentially harmful characters and scripts
     return input
@@ -137,10 +137,10 @@ function sanitizeInput(input: any): any {
   }
   
   if (typeof input === 'object' && input !== null) {
-    const sanitized: any = {};
+    const sanitized: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(input)) {
       if (typeof key === 'string' && key.length <= 100) { // Limit key length
-        sanitized[sanitizeInput(key)] = sanitizeInput(value);
+        sanitized[String(sanitizeInput(key))] = sanitizeInput(value);
       }
     }
     return sanitized;
@@ -149,7 +149,17 @@ function sanitizeInput(input: any): any {
   return input;
 }
 
-function validateInput(data: any, schema: { [key: string]: any }): { valid: boolean; errors: string[] } {
+interface ValidationRule {
+  required?: boolean;
+  type?: string;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: RegExp;
+  min?: number;
+  max?: number;
+}
+
+function validateInput(data: Record<string, unknown>, schema: Record<string, ValidationRule>): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
   
   for (const [field, rules] of Object.entries(schema)) {
@@ -251,7 +261,7 @@ serve(async (req) => {
     }
     
     // Input validation and sanitization
-    let requestData: any = {};
+    let requestData: unknown = {};
     if (req.method !== 'GET' && req.headers.get('content-type')?.includes('application/json')) {
       try {
         requestData = await req.json();

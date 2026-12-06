@@ -1,4 +1,5 @@
 // IndexedDB wrapper for offline data storage
+import type { Json } from "@/integrations/supabase/types";
 
 const DB_NAME = "FinalFormOfflineDB";
 const DB_VERSION = 1;
@@ -216,7 +217,7 @@ export interface PendingWorkout {
   localId?: number;
   userId: string;
   name: string;
-  exercisesData: any;
+  exercisesData?: Json;
   startedAt: string;
   completedAt?: string;
   durationMinutes?: number;
@@ -254,7 +255,7 @@ export interface SyncQueueItem {
   id: string;
   type: "workout" | "foodLog" | "waterLog";
   action: "create" | "update" | "delete";
-  data: any;
+  data: unknown;
   timestamp: string;
   retries: number;
 }

@@ -48,11 +48,14 @@ export const useBodyMeasurements = () => {
 
       if (error) throw error;
       setMeasurements(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching measurements:", error);
       toast({
         title: "Error loading measurements",
-        description: error.message,
+        description:
+          typeof error === "object" && error !== null && "message" in error && typeof (error as { message?: unknown }).message === "string"
+            ? (error as { message: string }).message
+            : "Failed to load measurements",
         variant: "destructive",
       });
     } finally {

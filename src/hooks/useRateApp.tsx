@@ -47,7 +47,13 @@ export const useRateApp = () => {
     
     // Try to use native rating if available (Capacitor)
     try {
-      const win = window as any;
+      const win = window as Window & {
+        Capacitor?: {
+          Plugins?: {
+            AppRate?: { requestReview: () => Promise<void> };
+          };
+        };
+      };
       if (win.Capacitor?.Plugins?.AppRate) {
         await win.Capacitor.Plugins.AppRate.requestReview();
         return;

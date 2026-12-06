@@ -28,8 +28,11 @@ class ErrorBoundary extends Component<Props, State> {
     console.error("[ErrorBoundary] Caught error:", error, errorInfo);
     
     // Send to GA if available
-    if (typeof window !== "undefined" && (window as any).gtag) {
-      (window as any).gtag("event", "exception", {
+    const gtag = (window as Window & {
+      gtag?: (command: string, eventName: string, params: Record<string, unknown>) => void;
+    }).gtag;
+    if (typeof window !== "undefined" && gtag) {
+      gtag("event", "exception", {
         description: error.message,
         fatal: true,
       });

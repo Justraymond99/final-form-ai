@@ -83,7 +83,7 @@ export const useReferrals = () => {
         description: "We'll notify you when they sign up.",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       if (error.message?.includes("unique")) {
         toast.error("Already invited", {
           description: "This email has already been invited.",

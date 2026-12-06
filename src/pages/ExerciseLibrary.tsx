@@ -11,11 +11,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatLabel } from "@/lib/utils";
 
+interface ExerciseRecord {
+  id: string;
+  name: string;
+  description: string | null;
+  instructions: string | null;
+  muscle_groups: string[];
+  equipment: string[] | null;
+  difficulty: string | null;
+  exercise_type: string | null;
+}
+
 const ExerciseLibrary = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [muscleFilter, setMuscleFilter] = useState("all");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
-  const [selectedExercise, setSelectedExercise] = useState<any>(null);
+  const [selectedExercise, setSelectedExercise] = useState<ExerciseRecord | null>(null);
 
   const { data: exercises, isLoading } = useQuery({
     queryKey: ['exercises'],

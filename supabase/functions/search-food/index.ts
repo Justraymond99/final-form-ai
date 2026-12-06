@@ -36,8 +36,50 @@ async function verifyAuth(req: Request): Promise<{ userId: string | null; error:
   }
 }
 
+interface UsdaNutrient {
+  nutrientId: number;
+  value?: number;
+}
+
+interface UsdaFoodItem {
+  fdcId: number;
+  description: string;
+  brandOwner?: string;
+  brandName?: string;
+  foodCategory?: string;
+  servingSize?: number;
+  foodNutrients?: UsdaNutrient[];
+}
+
+interface OffProduct {
+  code?: string;
+  product_name?: string;
+  brands?: string;
+  image_url?: string;
+  serving_size?: string;
+  nutriments?: Record<string, number | undefined>;
+}
+
+interface NormalizedFoodResult {
+  foodId: string;
+  label: string;
+  brand: string | null;
+  category: string;
+  image: string | null;
+  source: string;
+  nutrients: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number;
+    sodium: number;
+  };
+  measures: Array<{ label: string; weight: number }>;
+}
+
 // Search USDA FoodData Central
-async function searchUSDA(query: string, page: number) {
+async function searchUSDA(query: string, page: number): Promise<NormalizedFoodResult[] | null> {
   const apiKey = Deno.env.get('USDA_API_KEY');
   if (!apiKey) {
     console.error('USDA_API_KEY not found');
@@ -54,11 +96,11 @@ async function searchUSDA(query: string, page: number) {
 
   const data = await response.json();
   
-  return data.foods?.map((food: any) => {
+  return (data.foods as UsdaFoodItem[] | undefined)?.map((food) => {
     const nutrients = food.foodNutrients || [];
     
     const findNutrient = (nutrientId: number) => {
-      const nutrient = nutrients.find((n: any) => n.nutrientId === nutrientId);
+      const nutrient = nutrients.find((n) => n.nutrientId === nutrientId);
       return nutrient ? nutrient.value || 0 : 0;
     };
     
@@ -86,7 +128,7 @@ async function searchUSDA(query: string, page: number) {
 }
 
 // Search OpenFoodFacts for branded items
-async function searchOpenFoodFacts(query: string, page: number) {
+async function searchOpenFoodFacts(query: string, page: number): Promise<NormalizedFoodResult[] | null> {
   const offUrl = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&page=${page + 1}&page_size=10&json=1&fields=product_name,brands,image_url,nutriments,serving_size`;
   
   const response = await fetch(offUrl);
@@ -97,7 +139,7 @@ async function searchOpenFoodFacts(query: string, page: number) {
 
   const data = await response.json();
   
-  return data.products?.map((product: any) => {
+  return (data.products as OffProduct[] | undefined)?.map((product) => {
     const n = product.nutriments || {};
     
     return {
@@ -117,10 +159,10 @@ async function searchOpenFoodFacts(query: string, page: number) {
       },
       measures: [
         { label: '100g', weight: 100 },
-        { label: '1 serving', weight: parseFloat(product.serving_size) || 100 }
+        { label: '1 serving', weight: parseFloat(product.serving_size ?? '') || 100 }
       ]
     };
-  }).filter((item: any) => item.nutrients.calories > 0) || [];
+  }).filter((item) => item.nutrients.calories > 0) || [];
 }
 
 serve(async (req) => {
@@ -163,7 +205,7 @@ serve(async (req) => {
       searchOpenFoodFacts(query, page)
     ]);
 
-    let allFoods: any[] = [];
+    const allFoods: NormalizedFoodResult[] = [];
 
     // Add OpenFoodFacts results (branded items) first
     if (offResults.status === 'fulfilled' && offResults.value) {

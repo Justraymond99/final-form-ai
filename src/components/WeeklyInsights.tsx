@@ -111,8 +111,12 @@ export const WeeklyInsights = () => {
       const thisWeekWaterMl = thisWeekWater?.reduce((sum, w) => sum + (w.amount_ml || 0), 0) || 0;
       const lastWeekWaterMl = lastWeekWater?.reduce((sum, w) => sum + (w.amount_ml || 0), 0) || 0;
 
-      const currentWeight = weights?.[0]?.weight_kg ? parseFloat(weights[0].weight_kg as any) : null;
-      const previousWeight = weights?.[1]?.weight_kg ? parseFloat(weights[1].weight_kg as any) : null;
+      const currentWeight = weights?.[0]?.weight_kg != null
+        ? parseFloat(String(weights[0].weight_kg))
+        : null;
+      const previousWeight = weights?.[1]?.weight_kg != null
+        ? parseFloat(String(weights[1].weight_kg))
+        : null;
 
       return {
         workouts: { current: thisWeekWorkoutCount, previous: lastWeekWorkoutCount },
@@ -233,14 +237,14 @@ export const WeeklyInsights = () => {
         </div>
 
         {/* Weight Change */}
-        {insights.weight.current && (
+        {insights.weight.current != null && (
           <div className="p-3 rounded-lg border bg-card/50">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Target className="h-5 w-5 text-purple-500" />
                 <span className="font-medium">Weight</span>
               </div>
-              {insights.weight.previous && (
+              {insights.weight.previous != null && (
                 <Badge 
                   variant="outline"
                   className={insights.weight.current < insights.weight.previous ? "text-green-500" : "text-yellow-500"}

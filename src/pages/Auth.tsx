@@ -32,7 +32,8 @@ const Auth = () => {
   const { secureSignIn, secureSignUp, user } = useSecureAuth();
 
   const redirectAfterAuth = (() => {
-    const from = (location.state as any)?.from;
+    const state = location.state as { from?: unknown } | null;
+    const from = state?.from;
     return typeof from === "string" && from !== "/auth" ? from : "/home";
   })();
 
@@ -217,8 +218,8 @@ const Auth = () => {
       if (!data?.url) throw new Error("No OAuth URL returned");
 
       openOAuthUrl(data.url);
-    } catch (error: any) {
-      setError(error?.message || "Google sign-in failed");
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : "Google sign-in failed");
       setIsLoading(false);
     }
   };
@@ -240,8 +241,8 @@ const Auth = () => {
       if (!data?.url) throw new Error("No OAuth URL returned");
 
       openOAuthUrl(data.url);
-    } catch (error: any) {
-      setError(error?.message || "Apple sign-in failed");
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : "Apple sign-in failed");
       setIsLoading(false);
     }
   };

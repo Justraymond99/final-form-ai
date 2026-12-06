@@ -42,7 +42,7 @@ export const ExportData = () => {
     }));
   };
 
-  const generateCSV = (data: any[], headers: string[]) => {
+  const generateCSV = (data: Array<Record<string, unknown>>, headers: string[]) => {
     const csvContent = [
       headers.join(','),
       ...data.map(row => headers.map(header => 
@@ -83,7 +83,7 @@ export const ExportData = () => {
 
     setLoading(true);
     try {
-      const exportData: any = {};
+      const exportData: Record<string, unknown> = {};
       const dateFilter = dateRange === "all" ? null : 
         new Date(Date.now() - parseInt(dateRange) * 24 * 60 * 60 * 1000).toISOString();
 

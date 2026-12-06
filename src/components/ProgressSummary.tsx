@@ -59,11 +59,18 @@ export const ProgressSummary = () => {
       // Calculate volume (sets × reps × weight)
       let totalVolume = 0;
       workouts?.forEach((w) => {
-        const exercises = w.exercises_data as any[];
-        exercises?.forEach((ex) => {
+        const exercises = Array.isArray(w.exercises_data)
+          ? (w.exercises_data as Array<{
+              completedSets?: number;
+              sets?: number;
+              reps?: string | number;
+              weight?: string | number;
+            }>)
+          : [];
+        exercises.forEach((ex) => {
           const sets = ex.completedSets || ex.sets || 0;
-          const reps = parseInt(ex.reps) || 0;
-          const weight = parseFloat(ex.weight) || 0;
+          const reps = parseInt(String(ex.reps ?? 0), 10) || 0;
+          const weight = parseFloat(String(ex.weight ?? 0)) || 0;
           totalVolume += sets * reps * weight;
         });
       });

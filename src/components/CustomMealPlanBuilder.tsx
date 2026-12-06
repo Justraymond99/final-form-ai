@@ -10,6 +10,7 @@ import { PremiumGate } from "@/components/PremiumGate";
 import { useToast } from "@/hooks/use-toast";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { Plus, Trash2, Save, ChefHat } from "lucide-react";
 
 interface MealItem {
@@ -133,7 +134,7 @@ export const CustomMealPlanBuilder = () => {
           user_id: user.id,
           name: planName,
           description: planDescription,
-          plan_data: dayPlans as any,
+          plan_data: dayPlans as unknown as Json,
           target_calories: Object.values(dayPlans).reduce((total, day) => 
             total + Object.values(day).flat().reduce((dayTotal, item) => dayTotal + item.calories, 0), 0
           ) / Object.keys(dayPlans).length,

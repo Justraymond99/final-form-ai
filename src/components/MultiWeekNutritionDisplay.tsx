@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useMultiWeekPlans } from "@/hooks/useMultiWeekPlans";
+import type { Json } from "@/integrations/supabase/types";
 import { 
   Calendar, 
   Target, 
@@ -23,10 +24,62 @@ import {
   Plus
 } from "lucide-react";
 
+interface NutritionMeal {
+  name?: string;
+  calories?: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+  items?: string[];
+  meal_type?: string;
+}
+interface MealLogItem {
+  name: string;
+  calories?: number;
+  protein_g?: number;
+  carbs_g?: number;
+  fat_g?: number;
+  quantity?: string | number;
+  unit?: string;
+}
+export interface MealLogPayload {
+  name?: string;
+  meal_type?: string;
+  calories?: number;
+  items?: MealLogItem[];
+}
+interface NutritionWeekVariation {
+  week?: number | string;
+  focus?: string;
+  description?: string;
+  tip?: string;
+}
+interface NutritionMacros {
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+}
+export interface NutritionPlanShape {
+  nutritionPlan?: NutritionPlanShape;
+  weeks?: number;
+  goal?: string;
+  dailyCalories?: number;
+  error?: string;
+  macros?: NutritionMacros;
+  shoppingList?: string[];
+  tips?: string[];
+  sampleDay?: {
+    breakfast?: NutritionMeal;
+    lunch?: NutritionMeal;
+    dinner?: NutritionMeal;
+    snacks?: NutritionMeal[];
+  };
+  weeklyVariations?: NutritionWeekVariation[];
+}
 interface MultiWeekNutritionDisplayProps {
-  nutritionPlan: any;
+  nutritionPlan: NutritionPlanShape;
   onSave?: (name: string, description: string) => void;
-  onAddMealToLog?: (meal: any) => void;
+  onAddMealToLog?: (meal: MealLogPayload) => void;
 }
 
 export const MultiWeekNutritionDisplay = ({ 
@@ -61,7 +114,7 @@ export const MultiWeekNutritionDisplay = ({
         description: planDescription,
         weeks: plan.weeks || 1,
         goal: plan.goal || 'general',
-        weekly_plans: plan
+        weekly_plans: plan as unknown as Json
       });
 
       if (result.success) {
@@ -76,10 +129,10 @@ export const MultiWeekNutritionDisplay = ({
       } else {
         throw new Error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Save failed",
-        description: error.message || "Failed to save nutrition program",
+        description: error instanceof Error ? error.message : "Failed to save nutrition program",
         variant: "destructive",
       });
     } finally {
@@ -87,7 +140,7 @@ export const MultiWeekNutritionDisplay = ({
     }
   };
 
-  const handleAddMeal = (mealType: string, meal: any) => {
+  const handleAddMeal = (mealType: string, meal: NutritionMeal) => {
     const mealData = {
       name: meal.name,
       meal_type: mealType,
@@ -306,7 +359,7 @@ export const MultiWeekNutritionDisplay = ({
                       <p className="font-medium">Snacks</p>
                     </div>
                     <div className="space-y-2">
-                      {sampleDay.snacks.map((snack: any, i: number) => (
+                      {sampleDay.snacks.map((snack, i) => (
                         <div key={i} className="flex justify-between text-sm">
                           <span>{snack.name}</span>
                           <span className="text-muted-foreground">{snack.calories} cal</span>
@@ -339,7 +392,7 @@ export const MultiWeekNutritionDisplay = ({
             <div className="space-y-3">
               <h3 className="font-semibold">Weekly Focus</h3>
               <div className="space-y-2">
-                {plan.weeklyVariations.map((week: any, i: number) => (
+                {plan.weeklyVariations.map((week, i) => (
                   <div key={i} className="p-3 bg-muted rounded-lg">
                     <p className="font-medium">Week {week.week}: {week.focus}</p>
                     {week.tip && <p className="text-sm text-muted-foreground">{week.tip}</p>}

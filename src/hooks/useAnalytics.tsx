@@ -3,7 +3,7 @@ import { useSecureAuth } from '@/hooks/useSecureAuth';
 
 interface AnalyticsEvent {
   event: string;
-  properties?: Record<string, any>;
+  properties?: Record<string, unknown>;
   userId?: string;
   timestamp: string;
 }
@@ -18,7 +18,7 @@ export const useAnalytics = () => {
     }
   }, [user]);
 
-  const track = (event: string, properties?: Record<string, any>) => {
+  const track = (event: string, properties?: Record<string, unknown>) => {
     const analyticsEvent: AnalyticsEvent = {
       event,
       properties: {
@@ -49,14 +49,14 @@ export const useAnalytics = () => {
     console.log('Analytics Event:', analyticsEvent);
   };
 
-  const identify = (userId: string, traits?: Record<string, any>) => {
+  const identify = (userId: string, traits?: Record<string, unknown>) => {
     track('user_identified', {
       user_id: userId,
       traits: traits || {}
     });
   };
 
-  const page = (pageName: string, properties?: Record<string, any>) => {
+  const page = (pageName: string, properties?: Record<string, unknown>) => {
     track('page_viewed', {
       page: pageName,
       ...properties

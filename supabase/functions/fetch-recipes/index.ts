@@ -94,13 +94,13 @@ serve(async (req) => {
       if (data.meals) {
         // Get detailed info for each meal
         const detailedRecipes = await Promise.all(
-          data.meals.slice(0, count).map(async (meal: any) => {
+          data.meals.slice(0, count).map(async (meal: { idMeal: string }) => {
             const detailResponse = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${meal.idMeal}`);
             const detailData = await detailResponse.json();
             return detailData.meals ? transformMeal(detailData.meals[0]) : null;
           })
         );
-        recipes = detailedRecipes.filter(Boolean);
+        recipes = detailedRecipes.filter((item): item is Recipe => item !== null);
       }
     } else {
       // Get random recipes
@@ -111,7 +111,7 @@ serve(async (req) => {
           return data.meals ? transformMeal(data.meals[0]) : null;
         })
       );
-      recipes = randomRecipes.filter(Boolean);
+      recipes = randomRecipes.filter((item): item is Recipe => item !== null);
     }
 
     // Add estimated nutrition data (TheMealDB doesn't provide this)
@@ -141,7 +141,7 @@ serve(async (req) => {
   }
 });
 
-function transformMeal(meal: any): Recipe {
+function transformMeal(meal: Record<string, string | null | undefined>): Recipe {
   const ingredients = [];
   
   // Extract ingredients and measurements
@@ -158,8 +158,8 @@ function transformMeal(meal: any): Recipe {
   }
 
   return {
-    id: meal.idMeal,
-    title: meal.strMeal,
+    id: meal.idMeal ?? '',
+    title: meal.strMeal ?? '',
     category: meal.strCategory || '',
     area: meal.strArea || '',
     instructions: meal.strInstructions || '',

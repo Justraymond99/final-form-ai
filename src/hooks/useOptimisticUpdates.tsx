@@ -4,6 +4,37 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
 import { useToast } from "@/hooks/use-toast";
 
+interface DailyTrackingCache {
+  water_intake_ml?: number;
+  steps?: number;
+  calories_consumed?: number;
+  workout_completed?: boolean;
+  [key: string]: unknown;
+}
+
+interface GoalCacheItem {
+  id: string;
+  current_value?: number | null;
+  completed?: boolean;
+  completed_at?: string;
+  [key: string]: unknown;
+}
+
+interface FoodLogCacheItem {
+  id: string;
+  user_id: string;
+  logged_at?: string;
+  food_name: string;
+  calories?: number | null;
+  protein_g?: number | null;
+  carbs_g?: number | null;
+  fat_g?: number | null;
+  meal_type: string;
+  quantity: number;
+  unit: string;
+  [key: string]: unknown;
+}
+
 // Hook for optimistic updates on daily tracking
 export const useOptimisticDailyTracking = () => {
   const queryClient = useQueryClient();
@@ -20,7 +51,7 @@ export const useOptimisticDailyTracking = () => {
     const previousData = queryClient.getQueryData(queryKey);
 
     // Optimistically update
-    queryClient.setQueryData(queryKey, (old: any) => ({
+    queryClient.setQueryData<DailyTrackingCache>(queryKey, (old) => ({
       ...old,
       water_intake_ml: newAmount,
     }));
@@ -52,7 +83,7 @@ export const useOptimisticDailyTracking = () => {
     const queryKey = ["daily-tracking", user.id, today];
     const previousData = queryClient.getQueryData(queryKey);
 
-    queryClient.setQueryData(queryKey, (old: any) => ({
+    queryClient.setQueryData<DailyTrackingCache>(queryKey, (old) => ({
       ...old,
       steps: newSteps,
     }));
@@ -83,7 +114,7 @@ export const useOptimisticDailyTracking = () => {
     const queryKey = ["daily-tracking", user.id, today];
     const previousData = queryClient.getQueryData(queryKey);
 
-    queryClient.setQueryData(queryKey, (old: any) => ({
+    queryClient.setQueryData<DailyTrackingCache>(queryKey, (old) => ({
       ...old,
       calories_consumed: newCalories,
     }));
@@ -114,7 +145,7 @@ export const useOptimisticDailyTracking = () => {
     const queryKey = ["daily-tracking", user.id, today];
     const previousData = queryClient.getQueryData(queryKey);
 
-    queryClient.setQueryData(queryKey, (old: any) => ({
+    queryClient.setQueryData<DailyTrackingCache>(queryKey, (old) => ({
       ...old,
       workout_completed: completed,
     }));
@@ -160,8 +191,8 @@ export const useOptimisticGoals = () => {
     const previousData = queryClient.getQueryData(queryKey);
 
     // Optimistically update
-    queryClient.setQueryData(queryKey, (old: any[]) =>
-      old?.map((goal: any) =>
+    queryClient.setQueryData<GoalCacheItem[]>(queryKey, (old) =>
+      old?.map((goal) =>
         goal.id === goalId ? { ...goal, current_value: newValue } : goal
       )
     );
@@ -189,8 +220,8 @@ export const useOptimisticGoals = () => {
     const queryKey = ["goals", user.id];
     const previousData = queryClient.getQueryData(queryKey);
 
-    queryClient.setQueryData(queryKey, (old: any[]) =>
-      old?.map((goal: any) =>
+    queryClient.setQueryData<GoalCacheItem[]>(queryKey, (old) =>
+      old?.map((goal) =>
         goal.id === goalId
           ? { ...goal, completed: true, completed_at: new Date().toISOString() }
           : goal
@@ -251,7 +282,7 @@ export const useOptimisticFoodLog = () => {
     const queryKey = ["food-logs", user.id, today];
     const tempId = `temp-${Date.now()}`;
     
-    const optimisticLog = {
+    const optimisticLog: FoodLogCacheItem = {
       id: tempId,
       user_id: user.id,
       logged_at: new Date().toISOString(),
@@ -259,7 +290,7 @@ export const useOptimisticFoodLog = () => {
     };
 
     // Optimistically add
-    queryClient.setQueryData(queryKey, (old: any[]) => [optimisticLog, ...(old || [])]);
+    queryClient.setQueryData<FoodLogCacheItem[]>(queryKey, (old) => [optimisticLog, ...(old || [])]);
 
     try {
       const { data, error } = await supabase
@@ -274,8 +305,8 @@ export const useOptimisticFoodLog = () => {
       if (error) throw error;
 
       // Replace temp with real data
-      queryClient.setQueryData(queryKey, (old: any[]) =>
-        old?.map((log: any) => (log.id === tempId ? data : log))
+      queryClient.setQueryData<FoodLogCacheItem[]>(queryKey, (old) =>
+        old?.map((log) => (log.id === tempId ? (data as FoodLogCacheItem) : log))
       );
 
       toast({
@@ -284,8 +315,8 @@ export const useOptimisticFoodLog = () => {
       });
     } catch (error) {
       // Remove optimistic entry
-      queryClient.setQueryData(queryKey, (old: any[]) =>
-        old?.filter((log: any) => log.id !== tempId)
+      queryClient.setQueryData<FoodLogCacheItem[]>(queryKey, (old) =>
+        old?.filter((log) => log.id !== tempId)
       );
       toast({
         title: "Error",
@@ -302,8 +333,8 @@ export const useOptimisticFoodLog = () => {
     const previousData = queryClient.getQueryData(queryKey);
 
     // Optimistically remove
-    queryClient.setQueryData(queryKey, (old: any[]) =>
-      old?.filter((log: any) => log.id !== logId)
+    queryClient.setQueryData<FoodLogCacheItem[]>(queryKey, (old) =>
+      old?.filter((log) => log.id !== logId)
     );
 
     try {

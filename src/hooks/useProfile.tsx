@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
+import type { Json } from "@/integrations/supabase/types";
 
 interface Profile {
   id: string;
@@ -27,7 +28,7 @@ interface Profile {
   daily_carb_goal: number | null;
   daily_fat_goal: number | null;
   date_of_birth: string | null;
-  food_preferences: any;
+  food_preferences: Json;
   organic_preference: boolean | null;
   preferred_stores: string[] | null;
   budget_preference: string | null;

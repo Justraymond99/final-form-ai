@@ -2,9 +2,15 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 interface OfflineData {
-  workoutTemplates: any[];
-  mealPlans: any[];
+  workoutTemplates: Array<Record<string, unknown>>;
+  mealPlans: Array<Record<string, unknown>>;
   lastSync: string;
+}
+
+interface PendingSyncAction {
+  type: string;
+  data: Record<string, unknown>;
+  timestamp?: number;
 }
 
 export const useOffline = () => {
@@ -15,7 +21,7 @@ export const useOffline = () => {
     mealPlans: [],
     lastSync: new Date().toISOString()
   });
-  const [pendingSync, setPendingSync] = useState<any[]>([]);
+  const [pendingSync, setPendingSync] = useState<PendingSyncAction[]>([]);
 
   useEffect(() => {
     // Load offline data from localStorage
@@ -63,7 +69,7 @@ export const useOffline = () => {
     localStorage.setItem('offline_data', JSON.stringify(updated));
   };
 
-  const addToPendingSync = (action: any) => {
+  const addToPendingSync = (action: PendingSyncAction) => {
     const updated = [...pendingSync, { ...action, timestamp: Date.now() }];
     setPendingSync(updated);
     localStorage.setItem('pending_sync', JSON.stringify(updated));
@@ -100,11 +106,11 @@ export const useOffline = () => {
     }
   };
 
-  const cacheWorkoutTemplates = (templates: any[]) => {
+  const cacheWorkoutTemplates = (templates: Array<Record<string, unknown>>) => {
     saveOfflineData({ workoutTemplates: templates });
   };
 
-  const cacheMealPlans = (plans: any[]) => {
+  const cacheMealPlans = (plans: Array<Record<string, unknown>>) => {
     saveOfflineData({ mealPlans: plans });
   };
 
@@ -116,7 +122,7 @@ export const useOffline = () => {
     return offlineData.mealPlans;
   };
 
-  const logWorkoutOffline = (workoutData: any) => {
+  const logWorkoutOffline = (workoutData: Record<string, unknown>) => {
     addToPendingSync({
       type: 'workout_log',
       data: workoutData
@@ -128,7 +134,7 @@ export const useOffline = () => {
     });
   };
 
-  const logFoodOffline = (foodData: any) => {
+  const logFoodOffline = (foodData: Record<string, unknown>) => {
     addToPendingSync({
       type: 'food_log',
       data: foodData
@@ -140,7 +146,7 @@ export const useOffline = () => {
     });
   };
 
-  const logWaterOffline = (waterData: any) => {
+  const logWaterOffline = (waterData: Record<string, unknown>) => {
     addToPendingSync({
       type: 'water_log',
       data: waterData

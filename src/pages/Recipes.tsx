@@ -15,13 +15,34 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatLabel } from "@/lib/utils";
 
+interface RecipeIngredient {
+  text: string;
+}
+
+interface RecipeItem {
+  id: string;
+  name: string;
+  description: string | null;
+  ingredients: RecipeIngredient[];
+  instructions: string;
+  prep_time_minutes: number | null;
+  cook_time_minutes: number | null;
+  servings: number | null;
+  calories_per_serving: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+  dietary_tags: string[] | null;
+  difficulty: string | null;
+}
+
 const Recipes = () => {
   const { user } = useSecureAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [dietaryFilter, setDietaryFilter] = useState("all");
-  const [selectedRecipe, setSelectedRecipe] = useState<any>(null);
+  const [selectedRecipe, setSelectedRecipe] = useState<RecipeItem | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   
   // New recipe form
@@ -231,7 +252,7 @@ const Recipes = () => {
                 </div>
                 <div>
                   <Label>Difficulty</Label>
-                  <Select value={newRecipe.difficulty} onValueChange={(v: any) => setNewRecipe({ ...newRecipe, difficulty: v })}>
+                  <Select value={newRecipe.difficulty} onValueChange={(v) => setNewRecipe({ ...newRecipe, difficulty: v })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -306,7 +327,7 @@ const Recipes = () => {
               <Card
                 key={recipe.id}
                 className="cursor-pointer hover:shadow-lg transition-shadow"
-                onClick={() => setSelectedRecipe(recipe)}
+                onClick={() => setSelectedRecipe(recipe as unknown as RecipeItem)}
               >
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -442,7 +463,7 @@ const Recipes = () => {
                 <div>
                   <h3 className="font-semibold mb-2">Ingredients</h3>
                   <ul className="space-y-1">
-                    {selectedRecipe.ingredients.map((ingredient: any, index: number) => (
+                    {selectedRecipe.ingredients.map((ingredient, index: number) => (
                       <li key={index} className="flex items-start gap-2">
                         <span className="text-primary">•</span>
                         <span>{ingredient.text}</span>

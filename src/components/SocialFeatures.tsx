@@ -59,7 +59,7 @@ export const SocialFeatures = () => {
   const [activeTab, setActiveTab] = useState('feed');
   const [posts, setPosts] = useState<SocialPost[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>([]);
-  const [friends, setFriends] = useState<any[]>([]);
+  const [friends, setFriends] = useState<Array<{ id: string; name: string }>>([]);
 
   useEffect(() => {
     // Load sample data (in real app, fetch from API)

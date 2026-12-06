@@ -33,11 +33,14 @@ export const useScheduledWorkouts = () => {
 
       if (error) throw error;
       setScheduledWorkouts(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching scheduled workouts:", error);
       toast({
         title: "Error loading scheduled workouts",
-        description: error.message,
+        description:
+          typeof error === "object" && error !== null && "message" in error && typeof (error as { message?: unknown }).message === "string"
+            ? (error as { message: string }).message
+            : "Failed to load scheduled workouts",
         variant: "destructive",
       });
     } finally {

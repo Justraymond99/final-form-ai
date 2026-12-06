@@ -142,16 +142,17 @@ export const RevenueCatProvider = ({ children }: { children: React.ReactNode }) 
       
       console.log("[RevenueCat] Purchase successful, premium:", isPurchaseActive);
       return isPurchaseActive;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("[RevenueCat] Purchase error:", err);
       
       // Check if user cancelled
-      if (err.code === "1" || err.userCancelled) {
+      const purchaseErr = err as { code?: string; userCancelled?: boolean; message?: string };
+      if (purchaseErr?.code === "1" || purchaseErr?.userCancelled) {
         console.log("[RevenueCat] User cancelled purchase");
         return false;
       }
       
-      setError(err.message || "Purchase failed");
+      setError(purchaseErr?.message || "Purchase failed");
       return false;
     } finally {
       setLoading(false);

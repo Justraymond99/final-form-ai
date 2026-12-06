@@ -7,8 +7,26 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
+interface ScannedFoodData {
+  name?: string;
+  food_name?: string;
+  brand?: string;
+  barcode?: string;
+  calories?: number;
+  protein?: number;
+  protein_g?: number;
+  carbs?: number;
+  carbs_g?: number;
+  fat?: number;
+  fat_g?: number;
+  fiber_g?: number;
+  sugar_g?: number;
+  sodium_mg?: number;
+  serving_size?: string;
+}
+
 interface BarcodeScannerProps {
-  onFoodFound: (foodData: any) => void;
+  onFoodFound: (foodData: ScannedFoodData) => void;
 }
 
 export const BarcodeScanner = ({ onFoodFound }: BarcodeScannerProps) => {

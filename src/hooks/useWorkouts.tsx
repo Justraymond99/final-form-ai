@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
+import type { Json } from "@/integrations/supabase/types";
 
 interface Workout {
   id: string;
@@ -9,7 +10,7 @@ interface Workout {
   type: string;
   difficulty: string;
   estimated_duration: number;
-  exercises: any;
+  exercises: Json;
   description?: string;
   created_at: string;
   updated_at: string;
@@ -25,7 +26,7 @@ interface WorkoutSession {
   paused_at?: string;
   duration_minutes?: number;
   is_paused: boolean;
-  exercises_data: any;
+  exercises_data: Json;
   created_at: string;
   updated_at: string;
 }

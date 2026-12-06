@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { MotionValue, motion, useInView, useScroll, useTransform } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -132,8 +132,8 @@ const Hero = ({
   onGetStarted,
 }: {
   heroRef: React.RefObject<HTMLElement>;
-  heroY: any;
-  heroOpacity: any;
+  heroY: MotionValue<string>;
+  heroOpacity: MotionValue<number>;
   onGetStarted: () => void;
 }) => (
   <section
