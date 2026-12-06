@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useMultiWeekPlans } from "@/hooks/useMultiWeekPlans";
+import type { Json } from "@/integrations/supabase/types";
 import { 
   Calendar, 
   Clock, 
@@ -32,7 +33,6 @@ interface WorkoutExercise {
   reps?: string | number;
   rest_seconds?: number;
   instructions?: string;
-  [key: string]: unknown;
 }
 interface PlanWorkout {
   day?: string;
@@ -40,20 +40,23 @@ interface PlanWorkout {
   name?: string;
   type?: string;
   duration?: number | string;
+  weekNumber?: number;
+  target_muscles?: string[];
   exercises?: WorkoutExercise[];
-  [key: string]: unknown;
 }
 interface WeeklyPlan {
+  week_number?: number;
   focus?: string;
   description?: string;
   workouts?: PlanWorkout[];
-  [key: string]: unknown;
 }
-interface MultiWeekWorkoutPlanShape {
+export interface MultiWeekWorkoutPlanShape {
+  name?: string;
+  description?: string;
+  progression_notes?: string;
   weeks?: number;
   difficulty?: string;
   weekly_plans?: WeeklyPlan[];
-  [key: string]: unknown;
 }
 interface MultiWeekWorkoutDisplayProps {
   workoutPlan: MultiWeekWorkoutPlanShape;
@@ -89,9 +92,9 @@ export const MultiWeekWorkoutDisplay = ({
       const result = await saveMultiWeekWorkoutPlan({
         name: planName,
         description: planDescription,
-        weeks: workoutPlan.weeks,
-        difficulty: workoutPlan.difficulty,
-        weekly_plans: workoutPlan.weekly_plans
+        weeks: workoutPlan.weeks ?? 1,
+        difficulty: workoutPlan.difficulty ?? "intermediate",
+        weekly_plans: (workoutPlan.weekly_plans ?? []) as unknown as Json
       });
 
       if (result.success) {

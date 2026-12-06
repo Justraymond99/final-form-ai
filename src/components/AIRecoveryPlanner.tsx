@@ -61,14 +61,28 @@ interface RecoverySleepTip {
   implementation?: string;
   benefit?: string;
 }
+interface NextWorkoutReadiness {
+  recommended_rest_hours?: number;
+  estimated_hours?: number | string;
+  signs_ready_to_train?: string[];
+  readiness_indicators?: string[];
+  warning_signs?: string[];
+  notes?: string;
+}
 interface RecoveryPlan {
+  plan_name?: string;
+  recovery_priority?: string;
+  overall_assessment?: string;
+  estimated_recovery_hours?: number | string;
+  recommended_rest_hours?: number | string;
   active_recovery?: RecoveryActivity[];
   stretching_routine?: RecoveryStretch[];
   recovery_techniques?: RecoveryTechnique[];
   nutrition_recommendations?: RecoveryNutrition[];
   sleep_optimization?: RecoverySleepTip[];
-  next_workout_readiness?: Record<string, unknown>;
-  [key: string]: unknown;
+  next_workout_readiness?: NextWorkoutReadiness;
+  additional_notes?: string;
+  personalized_notes?: string;
 }
 
 interface AIRecoveryPlannerProps {

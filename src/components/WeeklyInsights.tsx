@@ -237,14 +237,14 @@ export const WeeklyInsights = () => {
         </div>
 
         {/* Weight Change */}
-        {insights.weight.current && (
+        {insights.weight.current != null && (
           <div className="p-3 rounded-lg border bg-card/50">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Target className="h-5 w-5 text-purple-500" />
                 <span className="font-medium">Weight</span>
               </div>
-              {insights.weight.previous && (
+              {insights.weight.previous != null && (
                 <Badge 
                   variant="outline"
                   className={insights.weight.current < insights.weight.previous ? "text-green-500" : "text-yellow-500"}

@@ -82,9 +82,18 @@ const Pricing = () => {
         });
       }
     } catch (error: unknown) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" &&
+              error !== null &&
+              "message" in error &&
+              typeof (error as { message?: unknown }).message === "string"
+            ? (error as { message: string }).message
+            : "";
       toast({
         title: "Purchase Failed",
-        description: error instanceof Error ? error.message : "Something went wrong. Please try again.",
+        description: message || "Something went wrong. Please try again.",
         variant: "destructive"
       });
     } finally {

@@ -45,7 +45,10 @@ export const usePersonalRecords = () => {
       console.error("Error fetching PRs:", error);
       toast({
         title: "Error loading PRs",
-        description: error instanceof Error ? error.message : "Failed to load PRs",
+        description:
+          typeof error === "object" && error !== null && "message" in error && typeof (error as { message?: unknown }).message === "string"
+            ? (error as { message: string }).message
+            : "Failed to load PRs",
         variant: "destructive",
       });
     } finally {

@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Navigation } from "@/components/Navigation";
 import { WorkoutGenerator } from "@/components/WorkoutGenerator";
 import { WorkoutScheduler } from "@/components/WorkoutScheduler";
-import { MultiWeekWorkoutDisplay } from "@/components/MultiWeekWorkoutDisplay";
+import { MultiWeekWorkoutDisplay, type MultiWeekWorkoutPlanShape } from "@/components/MultiWeekWorkoutDisplay";
 import { useWorkouts } from "@/hooks/useWorkouts";
 import { useMultiWeekPlans } from "@/hooks/useMultiWeekPlans";
 import { useToast } from "@/hooks/use-toast";
@@ -386,7 +386,15 @@ const Workouts = () => {
             </DialogHeader>
             {selectedPlan && (
               <MultiWeekWorkoutDisplay 
-                workoutPlan={selectedPlan}
+                workoutPlan={{
+                  name: selectedPlan.name,
+                  description: selectedPlan.description,
+                  weeks: selectedPlan.weeks,
+                  difficulty: selectedPlan.difficulty,
+                  weekly_plans: Array.isArray(selectedPlan.weekly_plans)
+                    ? selectedPlan.weekly_plans as NonNullable<MultiWeekWorkoutPlanShape["weekly_plans"]>
+                    : [],
+                }}
                 onStartWorkout={(workout) => {
                   console.log('Starting workout from saved plan:', workout);
                   const exercisesData = workout.exercises || [];

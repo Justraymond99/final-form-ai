@@ -145,6 +145,7 @@ export const NutritionGenerator = () => {
   };
 
   const handleAddMealToLog = async (meal: {
+    name?: string;
     meal_type?: string;
     items?: Array<{
       name: string;

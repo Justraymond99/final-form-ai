@@ -52,7 +52,10 @@ export const useBodyMeasurements = () => {
       console.error("Error fetching measurements:", error);
       toast({
         title: "Error loading measurements",
-        description: error instanceof Error ? error.message : "Failed to load measurements",
+        description:
+          typeof error === "object" && error !== null && "message" in error && typeof (error as { message?: unknown }).message === "string"
+            ? (error as { message: string }).message
+            : "Failed to load measurements",
         variant: "destructive",
       });
     } finally {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
+import type { Json } from "@/integrations/supabase/types";
 
 interface MultiWeekExercise {
   name?: string;
@@ -9,45 +10,25 @@ interface MultiWeekExercise {
   reps?: string | number;
   rest?: number;
   rest_seconds?: number;
-  [key: string]: unknown;
 }
 
-interface MultiWeekWorkoutPlan {
+export interface MultiWeekWorkoutPlan {
   id: string;
   name: string;
   description: string;
   weeks: number;
   difficulty: string;
-  weekly_plans: {
-    week_number: number;
-    focus: string;
-    workouts: Array<{
-      day: string;
-      workout_name: string;
-      type: string;
-      duration: number;
-      exercises: MultiWeekExercise[];
-    }>;
-  }[];
+  weekly_plans: Json;
   created_at: string;
 }
 
-interface MultiWeekNutritionPlan {
+export interface MultiWeekNutritionPlan {
   id: string;
   name: string;
   description: string;
   weeks: number;
   goal: string;
-  weekly_plans: {
-    week_number: number;
-    focus: string;
-    daily_calories: number;
-    meal_plans: Array<{
-      day: string;
-      meals: Array<Record<string, unknown>>;
-      shopping_list: Array<Record<string, unknown> | string>;
-    }>;
-  }[];
+  weekly_plans: Json;
   created_at: string;
 }
 
@@ -113,7 +94,7 @@ export const useMultiWeekPlans = () => {
           description: plan.description,
           weeks: plan.weeks,
           difficulty: plan.difficulty,
-          weekly_plans: plan.weekly_plans as unknown as never,
+          weekly_plans: plan.weekly_plans,
         })
         .select()
         .single();
@@ -140,7 +121,7 @@ export const useMultiWeekPlans = () => {
           description: plan.description,
           weeks: plan.weeks,
           goal: plan.goal,
-          weekly_plans: plan.weekly_plans as unknown as never,
+          weekly_plans: plan.weekly_plans,
         })
         .select()
         .single();

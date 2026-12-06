@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useMultiWeekPlans } from "@/hooks/useMultiWeekPlans";
+import type { Json } from "@/integrations/supabase/types";
 import { 
   Calendar, 
   Target, 
@@ -31,18 +32,42 @@ interface NutritionMeal {
   fat?: number;
   items?: string[];
   meal_type?: string;
-  [key: string]: unknown;
+}
+interface MealLogItem {
+  name: string;
+  calories?: number;
+  protein_g?: number;
+  carbs_g?: number;
+  fat_g?: number;
+  quantity?: string | number;
+  unit?: string;
+}
+export interface MealLogPayload {
+  name?: string;
+  meal_type?: string;
+  calories?: number;
+  items?: MealLogItem[];
 }
 interface NutritionWeekVariation {
   week?: number | string;
   focus?: string;
   description?: string;
-  [key: string]: unknown;
+  tip?: string;
 }
-interface NutritionPlanShape {
+interface NutritionMacros {
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+}
+export interface NutritionPlanShape {
   nutritionPlan?: NutritionPlanShape;
   weeks?: number;
   goal?: string;
+  dailyCalories?: number;
+  error?: string;
+  macros?: NutritionMacros;
+  shoppingList?: string[];
+  tips?: string[];
   sampleDay?: {
     breakfast?: NutritionMeal;
     lunch?: NutritionMeal;
@@ -50,12 +75,11 @@ interface NutritionPlanShape {
     snacks?: NutritionMeal[];
   };
   weeklyVariations?: NutritionWeekVariation[];
-  [key: string]: unknown;
 }
 interface MultiWeekNutritionDisplayProps {
   nutritionPlan: NutritionPlanShape;
   onSave?: (name: string, description: string) => void;
-  onAddMealToLog?: (meal: NutritionMeal) => void;
+  onAddMealToLog?: (meal: MealLogPayload) => void;
 }
 
 export const MultiWeekNutritionDisplay = ({ 
@@ -90,7 +114,7 @@ export const MultiWeekNutritionDisplay = ({
         description: planDescription,
         weeks: plan.weeks || 1,
         goal: plan.goal || 'general',
-        weekly_plans: plan
+        weekly_plans: plan as unknown as Json
       });
 
       if (result.success) {

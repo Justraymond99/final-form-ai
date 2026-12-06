@@ -1,15 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
 type RevenueCatModule = typeof import("@revenuecat/purchases-capacitor");
-
-// Types for RevenueCat (defined here to avoid import issues in web)
-interface PurchasesPackage {
-  identifier: string;
-  packageType: string;
-  product: {
-    priceString: string;
-  };
-}
 
 interface SubscriptionContextType {
   subscribed: boolean;

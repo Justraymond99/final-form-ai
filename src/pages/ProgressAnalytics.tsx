@@ -111,7 +111,7 @@ const ProgressAnalytics = () => {
         chest: d.chest_cm != null ? Number(d.chest_cm) : null,
         waist: d.waist_cm != null ? Number(d.waist_cm) : null,
         arms: d.arms_cm != null ? Number(d.arms_cm) : null,
-      })).filter(d => d.chest || d.waist || d.arms) || [];
+      })).filter(d => d.chest != null || d.waist != null || d.arms != null) || [];
     },
     enabled: !!user,
   });
@@ -271,7 +271,7 @@ const ProgressAnalytics = () => {
                       <YAxis />
                       <Tooltip />
                       <Legend />
-                      {measurementsData.some(d => d.chest) && (
+                      {measurementsData.some(d => d.chest != null) && (
                         <Line 
                           type="monotone" 
                           dataKey="chest" 
@@ -279,7 +279,7 @@ const ProgressAnalytics = () => {
                           name="Chest (cm)"
                         />
                       )}
-                      {measurementsData.some(d => d.waist) && (
+                      {measurementsData.some(d => d.waist != null) && (
                         <Line 
                           type="monotone" 
                           dataKey="waist" 
@@ -287,7 +287,7 @@ const ProgressAnalytics = () => {
                           name="Waist (cm)"
                         />
                       )}
-                      {measurementsData.some(d => d.arms) && (
+                      {measurementsData.some(d => d.arms != null) && (
                         <Line 
                           type="monotone" 
                           dataKey="arms" 

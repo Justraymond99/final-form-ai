@@ -7,8 +7,20 @@ import { PremiumGate } from "@/components/PremiumGate";
 import { useToast } from "@/hooks/use-toast";
 import { useSecureAuth } from "@/hooks/useSecureAuth";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { formatLabel } from "@/lib/utils";
 import { Star, Clock, Target, Zap, Play, Save } from "lucide-react";
+
+interface PremiumExercise {
+  name: string;
+  sets: number;
+  reps: string;
+  rest: number;
+  weight?: string;
+  height?: string;
+  intensity?: string;
+  notes?: string;
+}
 
 interface PremiumTemplate {
   id: string;
@@ -17,15 +29,7 @@ interface PremiumTemplate {
   description: string;
   difficulty: string;
   estimated_duration: number;
-  exercises: Array<{
-    name: string;
-    sets: number;
-    reps: string;
-    rest: number;
-    weight?: string;
-    height?: string;
-    [key: string]: unknown;
-  }>;
+  exercises: PremiumExercise[];
   category: string;
   features: string[];
   is_premium: boolean;
@@ -163,7 +167,7 @@ export const PremiumWorkoutTemplates = () => {
           description: template.description,
           difficulty: template.difficulty,
           estimated_duration: template.estimated_duration,
-          exercises: template.exercises
+          exercises: template.exercises as unknown as Json
         });
 
       if (error) throw error;
@@ -197,7 +201,7 @@ export const PremiumWorkoutTemplates = () => {
         .insert({
           user_id: user.id,
           name: template.name,
-          exercises_data: template.exercises,
+          exercises_data: template.exercises as unknown as Json,
           started_at: new Date().toISOString()
         })
         .select()
